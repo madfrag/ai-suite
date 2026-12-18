@@ -1,8 +1,8 @@
 import ConsentGate from '@/components/ConsentGate';
 import ImageCaptioner from '@/components/caption/ImageCaptioner';
 import {
-  CAPTION_HUGGINGFACE_DAILY_LIMIT,
-  CAPTION_HUGGINGFACE_PAUSED,
+  CAPTION_GROQ_DAILY_LIMIT,
+  CAPTION_GROQ_PAUSED,
   CAPTION_OPENAI_DAILY_LIMIT,
 } from '@/lib/consts';
 
@@ -21,7 +21,7 @@ export default function ImageCaptionPage() {
             </h1>
             <p className="text-muted-foreground leading-relaxed max-w-prose">
               Upload one image and caption it three ways at once: with OpenAI, with an open-weights
-              vision model hosted on Hugging Face, and with a small model that runs in your own
+              vision model on Groq&apos;s free plan, and with a small model that runs in your own
               browser. Each panel runs on its own, so you can compare the results, speed and
               tradeoffs.
             </p>
@@ -30,9 +30,9 @@ export default function ImageCaptionPage() {
           <ImageCaptioner
             limits={{
               openai: CAPTION_OPENAI_DAILY_LIMIT,
-              huggingface: CAPTION_HUGGINGFACE_DAILY_LIMIT,
+              groq: CAPTION_GROQ_DAILY_LIMIT,
             }}
-            huggingfacePaused={CAPTION_HUGGINGFACE_PAUSED}
+            groqPaused={CAPTION_GROQ_PAUSED}
           />
         </div>
       </main>

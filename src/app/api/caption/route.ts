@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import {
-  CAPTION_HUGGINGFACE_DAILY_LIMIT,
-  CAPTION_HUGGINGFACE_GLOBAL_DAILY_LIMIT,
-  CAPTION_HUGGINGFACE_PAUSED,
+  CAPTION_GROQ_DAILY_LIMIT,
+  CAPTION_GROQ_GLOBAL_DAILY_LIMIT,
+  CAPTION_GROQ_PAUSED,
   CAPTION_OPENAI_DAILY_LIMIT,
 } from '@/lib/consts';
 import { parseCaptionStyle } from '@/lib/caption/styles';
@@ -10,13 +10,13 @@ import { validateImage } from '@/lib/caption/validate-image';
 import {
   UpstreamRateLimitError,
   UpstreamUnavailableError,
-  captionWithHuggingFace,
+  captionWithGroq,
   captionWithOpenAI,
 } from '@/lib/caption/providers.server';
 import { checkRateLimit, getClientIp, unavailableResponse } from '@/lib/rate-limit';
 import { isOutOfCredit } from '@/lib/provider-errors';
 
-const PROVIDER_LABEL = { openai: 'OpenAI', huggingface: 'Hugging Face' } as const;
+const PROVIDER_LABEL = { openai: 'OpenAI', groq: 'Groq' } as const;
 
 function fail(status: number, error: string, usage?: { remaining?: number; limit: number }) {
   return NextResponse.json({ error, ...usage }, { status });
@@ -31,16 +31,15 @@ export async function POST(req: Request) {
   }
 
   const provider = form.get('provider');
-  if (provider !== 'openai' && provider !== 'huggingface') {
+  if (provider !== 'openai' && provider !== 'groq') {
     return fail(400, 'Unknown provider.');
   }
 
-  const limit =
-    provider === 'openai' ? CAPTION_OPENAI_DAILY_LIMIT : CAPTION_HUGGINGFACE_DAILY_LIMIT;
+  const limit = provider === 'openai' ? CAPTION_OPENAI_DAILY_LIMIT : CAPTION_GROQ_DAILY_LIMIT;
 
-  if (provider === 'huggingface' && CAPTION_HUGGINGFACE_PAUSED) {
+  if (provider === 'groq' && CAPTION_GROQ_PAUSED) {
     // No `remaining`: this isn't the visitor's own limit, so the client keeps its last count.
-    return fail(503, 'The Hugging Face captioner is paused right now.', { limit });
+    return fail(503, 'The Groq captioner is paused right now.', { limit });
   }
 
   const style = parseCaptionStyle(form.get('style'));
@@ -67,17 +66,17 @@ export async function POST(req: Request) {
     );
   }
 
-  if (provider === 'huggingface') {
+  if (provider === 'groq') {
     const shared = await checkRateLimit({
       ipAddress: 'global',
-      endpoint: 'caption-huggingface-global',
-      limit: CAPTION_HUGGINGFACE_GLOBAL_DAILY_LIMIT,
+      endpoint: 'caption-groq-global',
+      limit: CAPTION_GROQ_GLOBAL_DAILY_LIMIT,
     });
     if (shared.status === 'unavailable') return unavailableResponse({ limit });
     if (shared.status === 'limited') {
       return fail(
         429,
-        "The demo's shared Hugging Face budget for today is used up. Try another panel, or come back tomorrow.",
+        "The demo's shared Groq budget for today is used up. Try another panel, or come back tomorrow.",
         { limit }
       );
     }
@@ -87,7 +86,7 @@ export async function POST(req: Request) {
     const caption =
       provider === 'openai'
         ? await captionWithOpenAI(validated.image, style)
-        : await captionWithHuggingFace(validated.image, style);
+        : await captionWithGroq(validated.image, style);
 
     if (!caption) return fail(502, 'The model returned no caption.', { remaining, limit });
 

@@ -23,13 +23,13 @@ vi.mock('@/lib/caption/use-local-captioner', () => ({ useLocalCaptioner: () => l
 import { UnreadableImageError } from '@/lib/caption/client';
 import ImageCaptioner from './ImageCaptioner';
 
-const limits = { openai: 15, huggingface: 10 };
+const limits = { openai: 15, groq: 10 };
 const pick = (name = 'a.jpg') =>
   fireEvent.change(screen.getByLabelText(/choose an image/i), {
     target: { files: [new File(['x'], name, { type: 'image/jpeg' })] },
   });
 const openaiButton = () => screen.getByRole('button', { name: /caption with openai/i });
-const hfButton = () => screen.getByRole('button', { name: /caption with hugging face/i });
+const hfButton = () => screen.getByRole('button', { name: /caption with groq/i });
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -48,7 +48,7 @@ beforeEach(() => {
 
 describe('ImageCaptioner', () => {
   it('keeps the server run buttons disabled until an image is chosen', async () => {
-    render(<ImageCaptioner limits={limits} huggingfacePaused={false} />);
+    render(<ImageCaptioner limits={limits} groqPaused={false} />);
     expect(openaiButton()).toBeDisabled();
     expect(hfButton()).toBeDisabled();
 
@@ -59,7 +59,7 @@ describe('ImageCaptioner', () => {
 
   it('captions with OpenAI using the shared downscaled image and chosen style', async () => {
     postCaption.mockResolvedValue({ ok: true, result: 'A dog on a couch.', remaining: 14 });
-    render(<ImageCaptioner limits={limits} huggingfacePaused={false} />);
+    render(<ImageCaptioner limits={limits} groqPaused={false} />);
     pick();
     await waitFor(() => expect(openaiButton()).toBeEnabled());
 
@@ -75,9 +75,9 @@ describe('ImageCaptioner', () => {
     postCaption.mockImplementation(async (provider: string) =>
       provider === 'openai'
         ? { ok: true, result: 'openai caption', remaining: 14 }
-        : { ok: false, error: 'Hugging Face is rate-limiting requests right now.', remaining: 9 }
+        : { ok: false, error: 'Groq is rate-limiting requests right now.', remaining: 9 }
     );
-    render(<ImageCaptioner limits={limits} huggingfacePaused={false} />);
+    render(<ImageCaptioner limits={limits} groqPaused={false} />);
     pick();
     await waitFor(() => expect(openaiButton()).toBeEnabled());
 
@@ -94,7 +94,7 @@ describe('ImageCaptioner', () => {
     postCaption
       .mockResolvedValueOnce({ ok: true, result: 'caption for image one', remaining: 14 })
       .mockReturnValueOnce(stale.promise);
-    render(<ImageCaptioner limits={limits} huggingfacePaused={false} />);
+    render(<ImageCaptioner limits={limits} groqPaused={false} />);
     pick('one.jpg');
     await waitFor(() => expect(openaiButton()).toBeEnabled());
 
@@ -116,15 +116,15 @@ describe('ImageCaptioner', () => {
     downscaleImage.mockRejectedValue(
       new UnreadableImageError("Your browser can't read this image.")
     );
-    render(<ImageCaptioner limits={limits} huggingfacePaused={false} />);
+    render(<ImageCaptioner limits={limits} groqPaused={false} />);
     pick('photo.heic');
 
     expect(await screen.findByText(/can't read this image/i)).toBeInTheDocument();
     expect(openaiButton()).toBeDisabled();
   });
 
-  it('disables the Hugging Face panel and explains why when it is paused', async () => {
-    render(<ImageCaptioner limits={limits} huggingfacePaused />);
+  it('disables the Groq panel and explains why when it is paused', async () => {
+    render(<ImageCaptioner limits={limits} groqPaused />);
     pick();
     await waitFor(() => expect(openaiButton()).toBeEnabled());
 
@@ -133,7 +133,7 @@ describe('ImageCaptioner', () => {
   });
 
   it('offers the local model as an explicit download with an honest explanation', () => {
-    render(<ImageCaptioner limits={limits} huggingfacePaused={false} />);
+    render(<ImageCaptioner limits={limits} groqPaused={false} />);
     expect(screen.getByRole('button', { name: /download model/i })).toBeInTheDocument();
     expect(screen.getByText(/fetches about 246 MB once/i)).toBeInTheDocument();
     expect(screen.getByText(/never leaves this device/i)).toBeInTheDocument();

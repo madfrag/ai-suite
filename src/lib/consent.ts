@@ -1,7 +1,8 @@
 // Bump when the Datenschutz text changes in a way that needs fresh consent;
 // everyone who agreed to an older version is asked again.
 // 2 (2026-12-18): chats and saved summaries moved from Supabase to the browser.
-export const CONSENT_VERSION = 2;
+// 3 (2026-12-18): image captions go to Groq instead of Hugging Face.
+export const CONSENT_VERSION = 3;
 export const CONSENT_STORAGE_KEY = 'ai-suite-consent';
 
 // 'outdated': the visitor agreed before, but to an older version of the notice.

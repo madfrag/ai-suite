@@ -33,10 +33,10 @@ A collection of AI-powered tools built with Next.js 16, React 19, and TypeScript
 
 ### Image Caption Generator
 
-- Upload one image and caption it with up to three providers side by side, each with its own button, result and daily limit: OpenAI vision, an open-weights vision model hosted on Hugging Face (through its OpenAI-compatible router), and a quantized model that runs in your browser
+- Upload one image and caption it with up to three providers side by side, each with its own button, result and daily limit: OpenAI vision, an open-weights vision model on Groq's free plan (`qwen/qwen3.8-27b`, through Groq's OpenAI-compatible API), and a quantized model that runs in your browser
 - The browser model (`Xenova/vit-gpt2-image-captioning`, ~246 MB) downloads only when the visitor clicks, with a progress bar, and runs in a Web Worker via transformers.js, so nothing is uploaded for that panel
 - Images are downscaled to 1024px client-side, validated server-side (size, magic bytes), processed in memory and never stored
-- The Hugging Face panel is billed per request (free Hugging Face accounts have no included inference credits), so it has a per-IP cap, a site-wide daily cap and a kill switch (`CAPTION_HUGGINGFACE_PAUSED`)
+- Groq's free plan caps the whole key at about 100 vision requests a day, so the Groq panel has a per-IP cap, a site-wide daily cap and a kill switch (`CAPTION_GROQ_PAUSED`). The model is a Groq Preview model and may be withdrawn
 
 ### Infrastructure
 
@@ -68,7 +68,8 @@ A collection of AI-powered tools built with Next.js 16, React 19, and TypeScript
 - Node.js 26+ (see `.nvmrc`)
 - OpenAI API key
 - Supabase project (for the rate-limit counters) — or run Supabase locally, see below
-- HuggingFace API key (optional, used by the HuggingFace summarizer provider and the image captioner's Hugging Face panel; the captioner needs purchased Hugging Face inference credits)
+- HuggingFace API key (optional, used by the HuggingFace summarizer provider)
+- Groq API key (optional, free plan, used by the image captioner's Groq panel)
 
 ### Setup
 
@@ -85,10 +86,10 @@ can't reach Supabase, and the paid features answer 503. Everything else is optio
 
 - `OPENAI_CHAT_MODEL` / `OPENAI_SUMMARY_MODEL` — override the model used for chat vs. summarization independently. Both fall back to `gpt-5-nano` if unset (and log a warning saying so).
 - `CHAT_DAILY_LIMIT` / `SUMMARIZE_DAILY_LIMIT` / `SUMMARIZE_HUGGINGFACE_DAILY_LIMIT` — per-IP daily caps, default to 30, 20 and 10. If the counter in Supabase can't be reached within 3 seconds, the paid features refuse requests (HTTP 503) rather than run without a cap.
-- `OPENAI_CAPTION_MODEL` / `HUGGINGFACE_CAPTION_MODEL` — models for the image captioner's two server panels. They fall back to `gpt-5-nano` and `google/gemma-3-12b-it`.
-- `CAPTION_OPENAI_DAILY_LIMIT` / `CAPTION_HUGGINGFACE_DAILY_LIMIT` — per-IP daily caps for captions, default to 15 and 10.
-- `CAPTION_HUGGINGFACE_GLOBAL_DAILY_LIMIT` — site-wide daily cap on Hugging Face captions across all visitors, defaults to 100 (it is billed per request).
-- `CAPTION_HUGGINGFACE_PAUSED` — set to `true` to pause the Hugging Face captioner without a code change. It is read when the server starts, so restart (or redeploy, on Vercel) for it to take effect.
+- `OPENAI_CAPTION_MODEL` / `GROQ_CAPTION_MODEL` — models for the image captioner's two server panels. They fall back to `gpt-5-nano` and `qwen/qwen3.8-27b`.
+- `CAPTION_OPENAI_DAILY_LIMIT` / `CAPTION_GROQ_DAILY_LIMIT` — per-IP daily caps for captions, default to 15 and 5.
+- `CAPTION_GROQ_GLOBAL_DAILY_LIMIT` — site-wide daily cap on Groq captions across all visitors, defaults to 90 (Groq's free plan allows the whole key about 100 a day).
+- `CAPTION_GROQ_PAUSED` — set to `true` to pause the Groq captioner without a code change. It is read when the server starts, so restart (or redeploy, on Vercel) for it to take effect.
 
 ### Database
 
@@ -144,7 +145,7 @@ npm run build         # production build
 src/
 ├── app/
 │   ├── api/
-│   │   ├── caption/       # Image captions (OpenAI, Hugging Face)
+│   │   ├── caption/       # Image captions (OpenAI, Groq)
 │   │   ├── chat/send/     # Stateless chat streaming with a rolling summary
 │   │   └── summarize/     # Multi-provider summarization
 │   ├── chatbot/           # Chat UI with dynamic sessions

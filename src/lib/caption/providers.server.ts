@@ -1,14 +1,14 @@
 import 'server-only';
 import OpenAI from 'openai';
-import { HUGGINGFACE_CAPTION_MODEL, OPENAI_CAPTION_MODEL } from '@/lib/consts';
+import { GROQ_CAPTION_MODEL, OPENAI_CAPTION_MODEL } from '@/lib/consts';
 import { CAPTION_STYLE_PROMPT, type CaptionStyle } from './styles';
 import type { ValidatedImage } from './validate-image';
 
 export class UpstreamRateLimitError extends Error {}
 export class UpstreamUnavailableError extends Error {}
 
-const HUGGINGFACE_ROUTER_URL = 'https://router.huggingface.co/v1';
-const HUGGINGFACE_MAX_TOKENS = 120;
+const GROQ_API_URL = 'https://api.groq.com/openai/v1';
+const GROQ_MAX_TOKENS = 120;
 
 function toDataUrl({ bytes, mime }: ValidatedImage) {
   return `data:${mime};base64,${Buffer.from(bytes).toString('base64')}`;
@@ -32,20 +32,20 @@ export async function captionWithOpenAI(image: ValidatedImage, style: CaptionSty
   return response.output_text.trim();
 }
 
-export async function captionWithHuggingFace(image: ValidatedImage, style: CaptionStyle) {
-  const apiKey = process.env.HUGGINGFACE_API_KEY;
+export async function captionWithGroq(image: ValidatedImage, style: CaptionStyle) {
+  const apiKey = process.env.GROQ_API_KEY;
   // Never construct the client without a key: the SDK would fall back to
-  // OPENAI_API_KEY and send that credential to Hugging Face.
+  // OPENAI_API_KEY and send that credential to Groq.
   if (!apiKey) {
-    throw new UpstreamUnavailableError('The Hugging Face captioner is not configured.');
+    throw new UpstreamUnavailableError('The Groq captioner is not configured.');
   }
 
-  const client = new OpenAI({ apiKey, baseURL: HUGGINGFACE_ROUTER_URL });
+  const client = new OpenAI({ apiKey, baseURL: GROQ_API_URL });
 
   try {
     const response = await client.chat.completions.create({
-      model: HUGGINGFACE_CAPTION_MODEL,
-      max_tokens: HUGGINGFACE_MAX_TOKENS,
+      model: GROQ_CAPTION_MODEL,
+      max_tokens: GROQ_MAX_TOKENS,
       messages: [
         {
           role: 'user',
@@ -57,20 +57,18 @@ export async function captionWithHuggingFace(image: ValidatedImage, style: Capti
       ],
     });
 
-    // Real cost per caption is measured from this log (see Task 11).
-    console.info('[caption] huggingface usage', HUGGINGFACE_CAPTION_MODEL, response.usage);
-
     return response.choices[0]?.message?.content?.trim() ?? '';
   } catch (err) {
     if (err instanceof OpenAI.APIError) {
+      // Groq's free plan caps requests per minute and per day for the whole key.
       if (err.status === 429) {
         throw new UpstreamRateLimitError(
-          'Hugging Face is rate-limiting requests right now. Try again in a bit, or use another panel.'
+          'Groq is busy right now. Try again in a minute, or use another panel.'
         );
       }
       if (err.status === 402 || err.status === 502 || err.status === 503) {
         throw new UpstreamUnavailableError(
-          'The Hugging Face captioner is unavailable right now. Try another panel.'
+          'The Groq captioner is unavailable right now. Try another panel.'
         );
       }
     }

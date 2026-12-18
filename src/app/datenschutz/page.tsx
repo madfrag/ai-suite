@@ -124,10 +124,14 @@ export default function DatenschutzPage() {
                   </li>
                   <li>
                     <span className="text-foreground">Hugging Face</span> (Hugging Face, Inc., USA)
-                    — wenn Sie es auswählen, für Zusammenfassungen und Bildbeschreibungen. Für
-                    Bildbeschreibungen leitet Hugging Face die Anfrage an einen seiner
-                    Partner-Anbieter für Modellberechnungen weiter, der das Bild dafür ebenfalls
-                    erhält.
+                    — wenn Sie es auswählen, für Zusammenfassungen
+                  </li>
+                  <li>
+                    <span className="text-foreground">Groq</span> (Groq, Inc., USA) — wenn Sie es
+                    auswählen, für Bildbeschreibungen. Nach Angaben von Groq werden Anfragen
+                    standardmäßig nicht gespeichert (abgesehen von Protokollen zur
+                    Missbrauchserkennung für bis zu 30 Tage) und nicht zum Training von Modellen
+                    verwendet.
                   </li>
                 </ul>
                 <p className="text-muted-foreground leading-relaxed mt-2">
@@ -366,9 +370,13 @@ export default function DatenschutzPage() {
                   </li>
                   <li>
                     <span className="text-foreground">Hugging Face</span> (Hugging Face, Inc., USA)
-                    — if you select it, for summaries and image captions. For image captions,
-                    Hugging Face forwards the request to one of its inference partner providers,
-                    which also receives the image for that purpose.
+                    — if you select it, for summaries
+                  </li>
+                  <li>
+                    <span className="text-foreground">Groq</span> (Groq, Inc., USA) — if you select
+                    it, for image captions. According to Groq, requests are not stored by default
+                    (apart from abuse-monitoring logs kept for up to 30 days) and are not used to
+                    train models.
                   </li>
                 </ul>
                 <p className="text-muted-foreground leading-relaxed mt-2">

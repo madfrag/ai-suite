@@ -148,15 +148,15 @@ const tools = [
   {
     title: 'Image Caption Generator',
     description:
-      'Upload an image and compare captions from OpenAI, an open-weights model on Hugging Face, and a model running in your browser.',
+      'Upload an image and compare captions from OpenAI, an open-weights model on Groq, and a model running in your browser.',
     link: '/image-caption',
     icon: ImageIcon,
     available: true,
     howItWorks: [
-      'Upload one image and run up to three captioners side by side: OpenAI vision, an open-weights vision model hosted on Hugging Face, and a small model that runs in your browser. Each has its own button and result.',
+      "Upload one image and run up to three captioners side by side: OpenAI vision, an open-weights vision model on Groq's free plan, and a small model that runs in your browser. Each has its own button and result.",
       'The browser model downloads only when you click (about 246 MB, cached afterwards) and runs in a Web Worker, so your image never leaves your device for that panel.',
       'Images are shrunk to 1024px before upload, processed in memory and never stored.',
-      'Each server provider has its own per-visitor daily limit; the Hugging Face panel also has a shared daily budget and a kill switch because it is billed per request.',
+      "Each server provider has its own per-visitor daily limit; the Groq panel also has a shared daily budget, because Groq's free plan caps the whole site, and a kill switch.",
     ],
   },
 ];

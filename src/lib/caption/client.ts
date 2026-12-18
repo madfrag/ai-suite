@@ -1,7 +1,7 @@
 import type { RunOutcome } from '@/lib/use-provider-run';
 import type { CaptionStyle } from './styles';
 
-export type CaptionProvider = 'openai' | 'huggingface';
+export type CaptionProvider = 'openai' | 'groq';
 
 export const MAX_UPLOAD_EDGE = 1024;
 const JPEG_QUALITY = 0.85;

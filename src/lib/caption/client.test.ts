@@ -45,17 +45,13 @@ describe('postCaption', () => {
 
   it('posts the provider, style and image as multipart form data', async () => {
     const fetchMock = stubFetch({ ok: true, body: { caption: 'x', remaining: 3, limit: 15 } });
-    await postCaption(
-      'huggingface',
-      new Blob([new Uint8Array([1])], { type: 'image/jpeg' }),
-      'social'
-    );
+    await postCaption('groq', new Blob([new Uint8Array([1])], { type: 'image/jpeg' }), 'social');
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('/api/caption');
     expect(init.method).toBe('POST');
     const form = init.body as FormData;
-    expect(form.get('provider')).toBe('huggingface');
+    expect(form.get('provider')).toBe('groq');
     expect(form.get('style')).toBe('social');
     expect(form.get('image')).toBeInstanceOf(Blob);
   });

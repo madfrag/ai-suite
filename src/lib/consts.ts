@@ -48,10 +48,12 @@ export const OPENAI_CAPTION_MODEL = resolveModel(
   'gpt-5-nano'
 );
 
-export const HUGGINGFACE_CAPTION_MODEL = resolveModel(
-  process.env.HUGGINGFACE_CAPTION_MODEL,
-  'HUGGINGFACE_CAPTION_MODEL',
-  'google/gemma-3-12b-it'
+// Groq's free plan: the only vision model open to everyone. Marked Preview by
+// Groq, so it may be withdrawn; the panel then shows the resting message.
+export const GROQ_CAPTION_MODEL = resolveModel(
+  process.env.GROQ_CAPTION_MODEL,
+  'GROQ_CAPTION_MODEL',
+  'qwen/qwen3.8-27b'
 );
 
 export const CAPTION_OPENAI_DAILY_LIMIT = resolveNumberEnv(
@@ -59,20 +61,21 @@ export const CAPTION_OPENAI_DAILY_LIMIT = resolveNumberEnv(
   'CAPTION_OPENAI_DAILY_LIMIT',
   15
 );
-export const CAPTION_HUGGINGFACE_DAILY_LIMIT = resolveNumberEnv(
-  process.env.CAPTION_HUGGINGFACE_DAILY_LIMIT,
-  'CAPTION_HUGGINGFACE_DAILY_LIMIT',
-  10
+export const CAPTION_GROQ_DAILY_LIMIT = resolveNumberEnv(
+  process.env.CAPTION_GROQ_DAILY_LIMIT,
+  'CAPTION_GROQ_DAILY_LIMIT',
+  5
 );
-// Site-wide cap across all visitors: the Hugging Face router is billed per request.
-export const CAPTION_HUGGINGFACE_GLOBAL_DAILY_LIMIT = resolveNumberEnv(
-  process.env.CAPTION_HUGGINGFACE_GLOBAL_DAILY_LIMIT,
-  'CAPTION_HUGGINGFACE_GLOBAL_DAILY_LIMIT',
-  100
+// Site-wide cap across all visitors: Groq's free plan allows the whole key
+// 100 vision requests a day, so stop a little short of that.
+export const CAPTION_GROQ_GLOBAL_DAILY_LIMIT = resolveNumberEnv(
+  process.env.CAPTION_GROQ_GLOBAL_DAILY_LIMIT,
+  'CAPTION_GROQ_GLOBAL_DAILY_LIMIT',
+  90
 );
-// Kill switch: set to "true" to pause the Hugging Face captioner without a code change.
+// Kill switch: set to "true" to pause the Groq captioner without a code change.
 // Read at server start, so it takes effect on restart (or redeploy, on Vercel).
-export const CAPTION_HUGGINGFACE_PAUSED = process.env.CAPTION_HUGGINGFACE_PAUSED === 'true';
+export const CAPTION_GROQ_PAUSED = process.env.CAPTION_GROQ_PAUSED === 'true';
 
 export const SYSTEM_PROMPT = `You are a technical assistant for AI Suite, a self-directed
 demo project built in spare time by Rushan Engalychev — a Senior Frontend Engineer based
@@ -90,7 +93,7 @@ Project context:
   the visitor's own browser (IndexedDB), with a private mode that saves nothing
   at all, multi-provider text
   summarizer (OpenAI + HuggingFace BART), and an image captioner that
-  compares OpenAI vision, an open-weights vision model on Hugging Face and an
+  compares OpenAI vision, an open-weights vision model on Groq's free plan and an
   in-browser model (transformers.js in a Web Worker)
 - Architecture: stateless server-side API routes; visitors' chats and saved
   summaries stay in their browser and this site's servers store none of them;
@@ -130,9 +133,9 @@ Guidelines:
   chat messages/day, ${SUMMARIZE_DAILY_LIMIT} OpenAI summaries/day and
   ${SUMMARIZE_HUGGINGFACE_DAILY_LIMIT} Hugging Face summaries/day — to keep
   hosting costs manageable. Image captions are limited separately per provider:
-  ${CAPTION_OPENAI_DAILY_LIMIT}/day for OpenAI and ${CAPTION_HUGGINGFACE_DAILY_LIMIT}/day
-  for Hugging Face, plus a shared daily budget on the Hugging Face captioner because
-  it is billed per request; the in-browser model has no limit. If asked, state these
+  ${CAPTION_OPENAI_DAILY_LIMIT}/day for OpenAI and ${CAPTION_GROQ_DAILY_LIMIT}/day
+  for Groq, plus a shared daily budget of ${CAPTION_GROQ_GLOBAL_DAILY_LIMIT} on the Groq
+  captioner because its free plan caps the whole site; the in-browser model has no limit. If asked, state these
   numbers plainly. Separately,
   HuggingFace's own upstream rate limits are handled too: if HuggingFace itself
   throttles a request, the summarizer shows a clear message and suggests

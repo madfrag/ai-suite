@@ -29,7 +29,7 @@ vi.mock('openai', () => ({
 import {
   UpstreamRateLimitError,
   UpstreamUnavailableError,
-  captionWithHuggingFace,
+  captionWithGroq,
   captionWithOpenAI,
 } from './providers.server';
 
@@ -54,11 +54,11 @@ describe('captionWithOpenAI', () => {
   });
 });
 
-describe('captionWithHuggingFace', () => {
+describe('captionWithGroq', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     constructed.length = 0;
-    vi.stubEnv('HUGGINGFACE_API_KEY', 'hf-key');
+    vi.stubEnv('GROQ_API_KEY', 'groq-key');
     chatCreate.mockResolvedValue({
       choices: [{ message: { content: ' A dog. ' } }],
       usage: { prompt_tokens: 300, completion_tokens: 12 },
@@ -69,15 +69,16 @@ describe('captionWithHuggingFace', () => {
     vi.unstubAllEnvs();
   });
 
-  it('calls the Hugging Face router with the Hugging Face key and a capped response', async () => {
-    const caption = await captionWithHuggingFace(image, 'descriptive');
+  it('calls Groq with the Groq key, the free vision model and a capped response', async () => {
+    const caption = await captionWithGroq(image, 'descriptive');
 
     expect(caption).toBe('A dog.');
     expect(constructed[0]).toMatchObject({
-      apiKey: 'hf-key',
-      baseURL: 'https://router.huggingface.co/v1',
+      apiKey: 'groq-key',
+      baseURL: 'https://api.groq.com/openai/v1',
     });
     const request = chatCreate.mock.calls[0][0];
+    expect(request.model).toBe('qwen/qwen3.8-27b');
     expect(request.max_tokens).toBe(120);
     expect(request.messages[0].content[1]).toEqual({
       type: 'image_url',
@@ -85,10 +86,10 @@ describe('captionWithHuggingFace', () => {
     });
   });
 
-  it('refuses to run without a Hugging Face key, so the OpenAI key is never sent there', async () => {
-    vi.stubEnv('HUGGINGFACE_API_KEY', '');
+  it('refuses to run without a Groq key, so the OpenAI key is never sent there', async () => {
+    vi.stubEnv('GROQ_API_KEY', '');
 
-    await expect(captionWithHuggingFace(image, 'descriptive')).rejects.toBeInstanceOf(
+    await expect(captionWithGroq(image, 'descriptive')).rejects.toBeInstanceOf(
       UpstreamUnavailableError
     );
     expect(constructed).toHaveLength(0);
@@ -97,19 +98,19 @@ describe('captionWithHuggingFace', () => {
 
   it('returns an empty string when the model answers with no text', async () => {
     chatCreate.mockResolvedValue({ choices: [{ message: { content: null } }] });
-    expect(await captionWithHuggingFace(image, 'descriptive')).toBe('');
+    expect(await captionWithGroq(image, 'descriptive')).toBe('');
   });
 
   it('maps an upstream 429 to UpstreamRateLimitError', async () => {
     chatCreate.mockRejectedValue(new FakeAPIError(429));
-    await expect(captionWithHuggingFace(image, 'descriptive')).rejects.toBeInstanceOf(
+    await expect(captionWithGroq(image, 'descriptive')).rejects.toBeInstanceOf(
       UpstreamRateLimitError
     );
   });
 
   it.each([402, 502, 503])('maps an upstream %i to UpstreamUnavailableError', async (status) => {
     chatCreate.mockRejectedValue(new FakeAPIError(status));
-    await expect(captionWithHuggingFace(image, 'descriptive')).rejects.toBeInstanceOf(
+    await expect(captionWithGroq(image, 'descriptive')).rejects.toBeInstanceOf(
       UpstreamUnavailableError
     );
   });
@@ -117,6 +118,6 @@ describe('captionWithHuggingFace', () => {
   it('rethrows unexpected errors untouched', async () => {
     const boom = new Error('boom');
     chatCreate.mockRejectedValue(boom);
-    await expect(captionWithHuggingFace(image, 'descriptive')).rejects.toBe(boom);
+    await expect(captionWithGroq(image, 'descriptive')).rejects.toBe(boom);
   });
 });

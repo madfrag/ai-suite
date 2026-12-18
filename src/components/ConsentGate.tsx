@@ -51,8 +51,8 @@ export default function ConsentGate({ children }: { children: React.ReactNode })
           </DialogHeader>
           <ul className="list-disc pl-5 space-y-1.5 text-sm text-muted-foreground">
             <li>
-              What you type is sent to an AI provider (OpenAI or Hugging Face) and may be processed
-              outside the EU, e.g. in the USA.
+              What you type is sent to an AI provider (OpenAI, Hugging Face or Groq) and may be
+              processed outside the EU, e.g. in the USA.
             </li>
             <li>
               Chats and saved summaries are stored only in this browser, not on our servers.

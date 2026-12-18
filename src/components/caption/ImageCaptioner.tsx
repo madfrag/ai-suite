@@ -14,13 +14,13 @@ import { useLocalCaptioner } from '@/lib/caption/use-local-captioner';
 import { useProviderRun } from '@/lib/use-provider-run';
 
 type Props = {
-  limits: { openai: number; huggingface: number };
-  huggingfacePaused: boolean;
+  limits: { openai: number; groq: number };
+  groqPaused: boolean;
 };
 
 const NO_IMAGE = { ok: false, error: 'Choose an image first.' } as const;
 
-export default function ImageCaptioner({ limits, huggingfacePaused }: Props) {
+export default function ImageCaptioner({ limits, groqPaused }: Props) {
   const [image, setImage] = useState<Blob | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [prepError, setPrepError] = useState('');
@@ -37,11 +37,8 @@ export default function ImageCaptioner({ limits, huggingfacePaused }: Props) {
       [image, style]
     )
   );
-  const huggingface = useProviderRun<string>(
-    useCallback(
-      async () => (image ? postCaption('huggingface', image, style) : NO_IMAGE),
-      [image, style]
-    )
+  const groq = useProviderRun<string>(
+    useCallback(async () => (image ? postCaption('groq', image, style) : NO_IMAGE), [image, style])
   );
   const onDevice = useProviderRun<string>(
     useCallback(async () => (image ? captionLocally(image) : NO_IMAGE), [image, captionLocally])
@@ -61,7 +58,7 @@ export default function ImageCaptioner({ limits, huggingfacePaused }: Props) {
 
     // A new image invalidates every panel, including requests still in flight.
     openai.reset();
-    huggingface.reset();
+    groq.reset();
     onDevice.reset();
     setPrepError('');
     setImage(null);
@@ -133,8 +130,8 @@ export default function ImageCaptioner({ limits, huggingfacePaused }: Props) {
             ))}
           </select>
           <p className="text-xs text-muted-foreground">
-            Applies to the OpenAI and Hugging Face panels. Images are shrunk to 1024px, processed in
-            memory and never stored.
+            Applies to the OpenAI and Groq panels. Images are shrunk to 1024px, processed in memory
+            and never stored.
           </p>
         </div>
       </div>
@@ -163,23 +160,21 @@ export default function ImageCaptioner({ limits, huggingfacePaused }: Props) {
         </ProviderPanel>
 
         <ProviderPanel
-          title="Hugging Face"
-          description="Server · open-weights vision model via Hugging Face"
-          runLabel="Caption with Hugging Face"
+          title="Groq"
+          description="Server · open-weights Qwen vision model on Groq's free plan"
+          runLabel="Caption with Groq"
           busyLabel="Captioning…"
-          status={huggingface.status}
-          onRun={huggingface.run}
-          disabled={!image || huggingfacePaused}
+          status={groq.status}
+          onRun={groq.run}
+          disabled={!image || groqPaused}
           disabledReason={
-            huggingfacePaused
-              ? 'This captioner is paused right now (it is billed per request).'
-              : 'Choose an image first.'
+            groqPaused ? 'This captioner is paused right now.' : 'Choose an image first.'
           }
-          limit={{ remaining: huggingface.remaining, total: limits.huggingface }}
-          error={huggingface.error}
-          durationMs={huggingface.durationMs}
+          limit={{ remaining: groq.remaining, total: limits.groq }}
+          error={groq.error}
+          durationMs={groq.durationMs}
         >
-          {huggingface.result}
+          {groq.result}
         </ProviderPanel>
 
         <LocalCaptionPanel captioner={local} run={onDevice} hasImage={!!image} />

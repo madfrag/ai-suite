@@ -5,14 +5,14 @@ const { checkRateLimit, providers, consts, state } = vi.hoisted(() => {
   const state = { paused: false };
   return {
     checkRateLimit: vi.fn(),
-    providers: { openai: vi.fn(), huggingface: vi.fn() },
+    providers: { openai: vi.fn(), groq: vi.fn() },
     state,
     consts: {
       CAPTION_OPENAI_DAILY_LIMIT: 15,
-      CAPTION_HUGGINGFACE_DAILY_LIMIT: 10,
-      CAPTION_HUGGINGFACE_GLOBAL_DAILY_LIMIT: 100,
+      CAPTION_GROQ_DAILY_LIMIT: 10,
+      CAPTION_GROQ_GLOBAL_DAILY_LIMIT: 100,
       // A getter, so tests can flip the kill switch after the route module has loaded.
-      get CAPTION_HUGGINGFACE_PAUSED() {
+      get CAPTION_GROQ_PAUSED() {
         return state.paused;
       },
     },
@@ -32,7 +32,7 @@ vi.mock('@/lib/caption/providers.server', () => {
     UpstreamRateLimitError,
     UpstreamUnavailableError,
     captionWithOpenAI: providers.openai,
-    captionWithHuggingFace: providers.huggingface,
+    captionWithGroq: providers.groq,
   };
 });
 
@@ -57,7 +57,7 @@ describe('POST /api/caption', () => {
     state.paused = false;
     checkRateLimit.mockResolvedValue({ status: 'allowed', count: 3 });
     providers.openai.mockResolvedValue('An openai caption.');
-    providers.huggingface.mockResolvedValue('A hugging face caption.');
+    providers.groq.mockResolvedValue('A groq caption.');
   });
 
   it('rejects an unknown provider without touching the limiter', async () => {
@@ -110,23 +110,23 @@ describe('POST /api/caption', () => {
     expect(providers.openai).toHaveBeenCalledWith(expect.anything(), 'descriptive');
   });
 
-  it('counts Hugging Face against the per-IP key and the global key', async () => {
-    const res = await POST(postRequest({ provider: 'huggingface', image: jpeg() }));
+  it('counts Groq against the per-IP key and the global key', async () => {
+    const res = await POST(postRequest({ provider: 'groq', image: jpeg() }));
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
-      caption: 'A hugging face caption.',
+      caption: 'A groq caption.',
       remaining: 7,
       limit: 10,
     });
     expect(checkRateLimit).toHaveBeenNthCalledWith(1, {
       ipAddress: '1.2.3.4',
-      endpoint: 'caption-huggingface',
+      endpoint: 'caption-groq',
       limit: 10,
     });
     expect(checkRateLimit).toHaveBeenNthCalledWith(2, {
       ipAddress: 'global',
-      endpoint: 'caption-huggingface-global',
+      endpoint: 'caption-groq-global',
       limit: 100,
     });
   });
@@ -140,11 +140,11 @@ describe('POST /api/caption', () => {
     expect(providers.openai).not.toHaveBeenCalled();
   });
 
-  it('returns 429 when the shared Hugging Face budget is spent, and calls no provider', async () => {
+  it('returns 429 when the shared Groq budget is spent, and calls no provider', async () => {
     checkRateLimit
       .mockResolvedValueOnce({ status: 'allowed', count: 1 })
       .mockResolvedValueOnce({ status: 'limited', count: 101 });
-    const res = await POST(postRequest({ provider: 'huggingface', image: jpeg() }));
+    const res = await POST(postRequest({ provider: 'groq', image: jpeg() }));
 
     expect(res.status).toBe(429);
     const body = await res.json();
@@ -152,7 +152,7 @@ describe('POST /api/caption', () => {
     // Not the visitor's own limit: claiming remaining 0 would make the panel say "Daily limit
     // reached" and lock the button, so the real count is left for the client to keep.
     expect(body).not.toHaveProperty('remaining');
-    expect(providers.huggingface).not.toHaveBeenCalled();
+    expect(providers.groq).not.toHaveBeenCalled();
   });
 
   it('does not touch the global counter for OpenAI', async () => {
@@ -162,32 +162,32 @@ describe('POST /api/caption', () => {
     );
   });
 
-  it('answers 503 and spends nothing when Hugging Face is paused', async () => {
+  it('answers 503 and spends nothing when Groq is paused', async () => {
     state.paused = true;
-    const res = await POST(postRequest({ provider: 'huggingface', image: jpeg() }));
+    const res = await POST(postRequest({ provider: 'groq', image: jpeg() }));
 
     expect(res.status).toBe(503);
     const body = await res.json();
     expect(body.error).toMatch(/paused/i);
     expect(body).not.toHaveProperty('remaining');
     expect(checkRateLimit).not.toHaveBeenCalled();
-    expect(providers.huggingface).not.toHaveBeenCalled();
+    expect(providers.groq).not.toHaveBeenCalled();
   });
 
-  it('keeps OpenAI available while Hugging Face is paused', async () => {
+  it('keeps OpenAI available while Groq is paused', async () => {
     state.paused = true;
     const res = await POST(postRequest({ provider: 'openai', image: jpeg() }));
     expect(res.status).toBe(200);
   });
 
   it('maps an upstream rate limit to 429 and an unavailable upstream to 503', async () => {
-    providers.huggingface.mockRejectedValueOnce(new UpstreamRateLimitError('slow down'));
-    let res = await POST(postRequest({ provider: 'huggingface', image: jpeg() }));
+    providers.groq.mockRejectedValueOnce(new UpstreamRateLimitError('slow down'));
+    let res = await POST(postRequest({ provider: 'groq', image: jpeg() }));
     expect(res.status).toBe(429);
     expect((await res.json()).error).toBe('slow down');
 
-    providers.huggingface.mockRejectedValueOnce(new UpstreamUnavailableError('down'));
-    res = await POST(postRequest({ provider: 'huggingface', image: jpeg() }));
+    providers.groq.mockRejectedValueOnce(new UpstreamUnavailableError('down'));
+    res = await POST(postRequest({ provider: 'groq', image: jpeg() }));
     expect(res.status).toBe(503);
   });
 
@@ -211,14 +211,14 @@ describe('POST /api/caption', () => {
     expect(providers.openai).not.toHaveBeenCalled();
   });
 
-  it('answers 503 with reason "unavailable" when the shared Hugging Face counter is unavailable', async () => {
+  it('answers 503 with reason "unavailable" when the shared Groq counter is unavailable', async () => {
     checkRateLimit
       .mockResolvedValueOnce({ status: 'allowed', count: 1 })
       .mockResolvedValueOnce({ status: 'unavailable' });
-    const res = await POST(postRequest({ provider: 'huggingface', image: jpeg() }));
+    const res = await POST(postRequest({ provider: 'groq', image: jpeg() }));
     expect(res.status).toBe(503);
     expect((await res.json()).reason).toBe('unavailable');
-    expect(providers.huggingface).not.toHaveBeenCalled();
+    expect(providers.groq).not.toHaveBeenCalled();
   });
 
   it('answers 503 with reason "unavailable" when OpenAI is out of credit', async () => {
