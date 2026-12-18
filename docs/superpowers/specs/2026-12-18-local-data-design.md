@@ -32,11 +32,11 @@ The only thing left on the server is a daily request counter per IP address. It 
 
 Once the history lives in the browser, the browser has to send it with each request, and someone has to keep the running summary that stands in for older messages.
 
-| | How it works | Trade-off |
-|---|---|---|
+|                | How it works                                                                                                                                                                                                             | Trade-off                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | **A (chosen)** | Each request carries the stored summary plus the messages the summary does not yet cover. When the summary needs refreshing, the server writes a new one and sends it back in the same stream, and the browser saves it. | The server holds nothing. It reuses the private-mode path, which already sends history this way. |
-| B | Send only the last 20 messages and drop the summary. | Simplest, but loses long-context memory, which is a good thing to show in an interview. |
-| C | The browser calls a separate `/api/chat/summarize` endpoint when a chat gets long. | An extra endpoint and rate-limit key, and two requests where one does today. |
+| B              | Send only the last 20 messages and drop the summary.                                                                                                                                                                     | Simplest, but loses long-context memory, which is a good thing to show in an interview.          |
+| C              | The browser calls a separate `/api/chat/summarize` endpoint when a chat gets long.                                                                                                                                       | An extra endpoint and rate-limit key, and two requests where one does today.                     |
 
 The owner chose A on 2026-12-18.
 

@@ -50,3 +50,8 @@ Owner's words: "yes to both, why are you asking about node version? BTW WHAT THE
 
 - Approved: the Supabase keep-alive job and turning off paid features when Supabase is down (3-second timeout, the free parts keep working). Added to the local-data design.
 - Node version, still open: CI reads `.nvmrc` (26.8.1), while `package.json` `engines` (24.14.0, set in `7461216` "nodejs version supported by vercel") decides what Vercel runs in production. So CI tests a different Node than production runs. Proposed: set `.nvmrc` to 24.14.0.
+
+## 2026-12-18: Node fixed; captioner's automated checks pass
+
+- Owner installed Node 24.14.0 and said "ok" to the two proposed changes. `.nvmrc` is now 24.14.0, so CI tests the Node that Vercel runs. In the owner's shell setup, `NVM_DIR` now points at `~/.nvm` instead of Homebrew's nvm folder, which `brew upgrade` had been deleting along with every installed Node.
+- The captioner's automated checks on Node 24.14.0: lint clean, type check clean, 162 unit tests pass, a11y e2e 21 of 21 (including `/image-caption` in light and dark). Still to do by hand: the manual pass in a browser and measuring the Hugging Face cost per caption, which needs real keys and purchased credits.
