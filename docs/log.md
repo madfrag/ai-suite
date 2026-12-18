@@ -120,3 +120,12 @@ Owner's words: "i did supabase db push and added secrets" and "i have added SUPA
 
 - The owner found that this Supabase CLI targets the local stack by default: the first `db push` changed only the local database. Claude had wrongly read the working rate limit on the live site as proof of the migration (the counter function existed before). The owner then pushed with `--remote`, and the keep-alive workflow went green.
 - Local database checked (closes items 9 and 11): only `api_rate_limits` is left in `public`; `keepalive()` returns 1; anon may call `keepalive` but not `increment_rate_limit`, which only `service_role` may call; in a rolled-back transaction, a row from two days ago was deleted by the next increment. No Docker image prune was needed.
+
+## 2026-12-18: Live check by the owner
+
+Owner's report: chat fails (`/api/chat/send`, no status shown); OpenAI caption gives 502 Bad Gateway; Hugging Face caption gives 503 Service Unavailable; the in-browser captioner loads and works.
+
+Owner's words (feedback, open): "Btw it would be nice to add an url from which we are going to load before user presses: download. It is unclear"
+
+- Cause, found by tiny calls with the local keys (assumed to be the same accounts as Vercel): OpenAI answers `insufficient_quota` / `credit_balance_exhausted`, which breaks chat and the OpenAI captioner; the Hugging Face router answers 402 "Purchase pre-paid credits", which the captioner maps to 503. The rate limiter and database work. Billing, not code.
+- Finding: an empty OpenAI balance reaches the visitor as a generic failure (502 on captions, a broken stream in chat), not as the friendly "resting" message the owner asked for when paid features are off. Proposed: treat a provider's out-of-credit answer (OpenAI `insufficient_quota`, Hugging Face 402) like the database being down. Waiting for the owner's yes.
