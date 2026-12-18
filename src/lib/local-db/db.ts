@@ -41,3 +41,11 @@ localDb.version(1).stores({
   chatMessages: '++id, [sessionId+createdAt]',
   articleSummaries: '++id, createdAt',
 });
+
+/** False when the browser refuses IndexedDB (some private windows, storage turned off). */
+export function isLocalDbAvailable(): Promise<boolean> {
+  return localDb.open().then(
+    () => true,
+    () => false
+  );
+}

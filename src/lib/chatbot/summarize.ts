@@ -1,10 +1,7 @@
 export const RECENT_WINDOW = 5; // always keep this many trailing raw messages verbatim
-export const SUMMARIZE_EVERY = 5; // refresh the summary every N messages
+export const SUMMARIZE_EVERY = 5; // fold this many more into the summary at each refresh
 
-export function isOverThreshold(totalMessages: number) {
-  return totalMessages > RECENT_WINDOW;
-}
-
-export function shouldRefreshSummary(totalMessages: number, hasSummary: boolean) {
-  return isOverThreshold(totalMessages) && (!hasSummary || totalMessages % SUMMARIZE_EVERY === 0);
+/** True when the summary should be rolled forward over the uncovered messages. */
+export function shouldRefreshSummary(uncoveredCount: number) {
+  return uncoveredCount > RECENT_WINDOW + SUMMARIZE_EVERY;
 }

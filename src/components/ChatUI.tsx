@@ -11,18 +11,17 @@ import {
 } from '@radix-ui/react-accordion';
 import { ChevronDown, ChevronUp, Copy, Check, Plus, Lock, Trash2 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
+import { buildChatContext, type ChatTurn } from '@/lib/chatbot/context';
+import {
+  addChatMessage,
+  applySummary,
+  getChatContext,
+  getChatMessages,
+  useChatSessions,
+} from '@/lib/local-db/chat';
+import { isLocalDbAvailable } from '@/lib/local-db/db';
 
-type Message = {
-  role: 'user' | 'assistant' | 'system';
-  content: string;
-  chat_session_id?: string;
-};
-
-type SessionPreview = {
-  chat_session_id: string;
-  content: string;
-  created_at: string;
-};
+type Message = ChatTurn | { role: 'system'; content: string };
 
 export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
   const params = useParams();
@@ -40,17 +39,26 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
-  const [sessions, setSessions] = useState<SessionPreview[]>([]);
-  const [sessionsLoading, setSessionsLoading] = useState(false);
+  const sessions = useChatSessions();
   const [isOpen, setIsOpen] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [isReasoning, setIsReasoning] = useState(false);
   const [isSummarizing, setIsSummarizing] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Private mode keeps the conversation in this component's state only: no
-  // history fetch, and /api/chat/send is told not to touch the database.
+  // Private mode keeps the conversation in this component's state only:
+  // nothing is written to the browser database.
   const [isPrivate, setIsPrivate] = useState(false);
+  // null until checked; false when the browser refuses IndexedDB, in which
+  // case the chat still works but nothing is saved.
+  const [storageAvailable, setStorageAvailable] = useState<boolean | null>(null);
+  const saving = !isPrivate && storageAvailable === true;
+  // The rolling summary for conversations that are not saved (private mode,
+  // or no storage). Saved chats keep theirs in the browser database.
+  const unsavedSummary = useRef<{ summary: string | null; summarizedCount: number }>({
+    summary: null,
+    summarizedCount: 0,
+  });
 
   // replaceState (not router.replace) so nothing re-renders from the server:
   // Next syncs native history calls into usePathname/useParams on its own.
@@ -66,6 +74,11 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
   };
 
   useEffect(() => {
+    isLocalDbAvailable().then(setStorageAvailable);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
     const loadMessages = async () => {
       setMessages([]);
       setLoading(false);
@@ -73,52 +86,46 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
       setIsReasoning(false);
       setIsSummarizing(false);
       setError(null);
-      if (isPrivate) return;
-      const res = await fetch(`/api/chat/history?chatSessionId=${chatSessionId}`);
-      if (!res.ok) {
-        const systemMessage = {
-          role: 'system' as const,
-          content: 'Failed to load chat history. Please try again later.',
-        };
-        setMessages((prev) => [...prev, systemMessage]);
-        return;
-      }
-      const data = await res.json();
-      setMessages(data.messages);
+      unsavedSummary.current = { summary: null, summarizedCount: 0 };
+      if (!saving) return;
+      const stored = await getChatMessages(chatSessionId);
+      if (!cancelled) setMessages(stored);
     };
 
     loadMessages();
-  }, [chatSessionId, isPrivate]);
-
-  const loadSessions = async () => {
-    setSessionsLoading(true);
-    const res = await fetch('/api/chat/sessions');
-    if (res.ok) {
-      const data = await res.json();
-      setSessions(data.sessions);
-    }
-    setSessionsLoading(false);
-  };
+    return () => {
+      cancelled = true;
+    };
+  }, [chatSessionId, saving]);
 
   const handleSend = async () => {
     if (!input.trim()) return;
 
-    const userMessage = { role: 'user' as const, content: input };
+    const userMessage: ChatTurn = { role: 'user', content: input };
+    const sessionId = chatSessionId;
+    const history = [...messages, userMessage].filter((m): m is ChatTurn => m.role !== 'system');
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setLoading(true);
     setError(null);
 
+    // Checked again here, not read from state: a message sent before the
+    // first check finished must still be saved.
+    const save = !isPrivate && (await isLocalDbAvailable());
+
+    // Saved chats write the question first, so it survives a failed answer.
+    let context;
+    if (save) {
+      await addChatMessage(sessionId, userMessage);
+      context = await getChatContext(sessionId);
+    } else {
+      const { summary, summarizedCount } = unsavedSummary.current;
+      context = buildChatContext(history, summary, summarizedCount);
+    }
+
     const res = await fetch('/api/chat/send', {
       method: 'POST',
-      body: JSON.stringify(
-        isPrivate
-          ? {
-              private: true,
-              messages: [...messages, userMessage].filter((m) => m.role !== 'system'),
-            }
-          : { content: userMessage.content, chatSessionId }
-      ),
+      body: JSON.stringify({ summary: context.summary, messages: context.messages }),
     });
 
     if (!res.ok || !res.body) {
@@ -134,57 +141,74 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
     const reader = res.body.getReader();
     const dec = new TextDecoder();
     let buffer = '';
+    let fullText = '';
     // Defer the assistant bubble until the first real text arrives
     let assistantAdded = false;
-    let chunk = await reader.read();
-    while (!chunk.done) {
-      buffer += dec.decode(chunk.value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop() ?? ''; // keep incomplete last line
+    try {
+      let chunk = await reader.read();
+      while (!chunk.done) {
+        buffer += dec.decode(chunk.value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? ''; // keep incomplete last line
 
-      for (const line of lines) {
-        if (!line.trim()) continue;
-        const event = JSON.parse(line);
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          const event = JSON.parse(line);
 
-        switch (event.type) {
-          case 'response.output_text.delta':
-            if (!event.delta) continue;
-            if (!assistantAdded) {
-              assistantAdded = true;
-              setMessages((prev) => [
-                ...prev,
-                { role: 'assistant' as const, content: event.delta },
-              ]);
-            } else {
-              setMessages((prev) => {
-                const last = prev[prev.length - 1];
-                return [...prev.slice(0, -1), { ...last, content: last.content + event.delta }];
-              });
-            }
-            break;
+          switch (event.type) {
+            case 'response.output_text.delta':
+              if (!event.delta) continue;
+              fullText += event.delta;
+              if (!assistantAdded) {
+                assistantAdded = true;
+                setMessages((prev) => [
+                  ...prev,
+                  { role: 'assistant' as const, content: event.delta },
+                ]);
+              } else {
+                setMessages((prev) => {
+                  const last = prev[prev.length - 1];
+                  return [...prev.slice(0, -1), { ...last, content: last.content + event.delta }];
+                });
+              }
+              break;
 
-          case 'response.output_item.added':
-            if (event.item.type === 'reasoning') setIsReasoning(true);
-            break;
+            case 'response.output_item.added':
+              if (event.item.type === 'reasoning') setIsReasoning(true);
+              break;
 
-          case 'response.output_item.done':
-            if (event.item.type === 'reasoning') setIsReasoning(false);
-            break;
+            case 'response.output_item.done':
+              if (event.item.type === 'reasoning') setIsReasoning(false);
+              break;
 
-          case 'response.completed':
-            setIsStreaming(false);
-            break;
+            case 'response.completed':
+              // Only a complete answer is saved; a broken stream saves nothing.
+              // Saved before streaming ends, so a reload right after keeps it.
+              if (save) await addChatMessage(sessionId, { role: 'assistant', content: fullText });
+              setIsStreaming(false);
+              break;
 
-          case 'summary.started':
-            setIsSummarizing(true);
-            break;
+            case 'summary.started':
+              setIsSummarizing(true);
+              break;
 
-          case 'summary.completed':
-            setIsSummarizing(false);
-            break;
+            case 'summary.completed':
+              setIsSummarizing(false);
+              if (typeof event.summary === 'string' && typeof event.covered === 'number') {
+                // `covered` counts the sent messages; the stored count is absolute.
+                const summarizedCount = context.firstIndex + event.covered;
+                if (save) await applySummary(sessionId, event.summary, summarizedCount);
+                else unsavedSummary.current = { summary: event.summary, summarizedCount };
+              }
+              break;
+          }
         }
+        chunk = await reader.read();
       }
-      chunk = await reader.read();
+    } catch {
+      setError('The answer was interrupted. Please send your message again.');
+      setIsSummarizing(false);
+      setIsReasoning(false);
     }
     setIsStreaming(false);
   };
@@ -250,10 +274,7 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
           type="single"
           collapsible
           className="relative mb-6 border border-border rounded-lg shadow-sm w-full"
-          onValueChange={(value) => {
-            setIsOpen(!!value);
-            if (value) loadSessions();
-          }}
+          onValueChange={(value) => setIsOpen(!!value)}
         >
           <AccordionItem value="history">
             <AccordionTrigger className="cursor-pointer flex justify-between items-center text-lg font-medium px-4 py-3 bg-muted text-muted-foreground hover:bg-muted/80 rounded-t-lg w-full">
@@ -267,17 +288,17 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
             {/* Overlays the chat instead of pushing it down: the page is fixed-height,
                 so an in-flow list would squeeze the messages. */}
             <AccordionContent className="absolute inset-x-0 top-full z-20 mt-1 p-4 space-y-3 max-h-[min(18.75rem,45dvh)] overflow-y-auto bg-card text-card-foreground rounded-lg border border-border shadow-lg">
-              {sessionsLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
-              {!sessionsLoading && sessions.length === 0 && (
+              {sessions === undefined && <p className="text-sm text-muted-foreground">Loading…</p>}
+              {sessions?.length === 0 && (
                 <p className="text-sm text-muted-foreground">No previous chats found.</p>
               )}
-              {sessions.map((session) => (
+              {sessions?.map((session) => (
                 <Link
-                  key={session.chat_session_id}
-                  href={`/chatbot/${session.chat_session_id}`}
+                  key={session.id}
+                  href={`/chatbot/${session.id}`}
                   className="block border border-border rounded-md p-3 bg-background text-foreground hover:bg-muted transition w-full"
                 >
-                  <p className="truncate text-sm text-muted-foreground">{session.content}</p>
+                  <p className="truncate text-sm text-muted-foreground">{session.title}</p>
                 </Link>
               ))}
             </AccordionContent>
@@ -305,14 +326,19 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
             >
               <Lock className="w-8 h-8" aria-hidden="true" />
               <p className="text-lg font-semibold text-foreground">
-                Private chat. Nothing is saved.
+                Private chat. Not saved, even in this browser.
               </p>
               <p className="text-sm">
-                This conversation lives only in your browser&apos;s memory and disappears when you
+                This conversation lives only in this page&apos;s memory and disappears when you
                 reload, leave the page or turn private mode off. Your messages are still sent to
                 OpenAI to generate replies.
               </p>
             </div>
+          )}
+          {!isPrivate && storageAvailable === false && (
+            <p role="note" className="text-sm text-muted-foreground text-center">
+              History can&apos;t be saved in this browser.
+            </p>
           )}
           {messages.map((msg, idx) => (
             <div

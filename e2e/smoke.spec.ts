@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 // These flows mock the API layer with page.route() rather than hitting real
 // providers — CI only has placeholder OPENAI_API_KEY / SUPABASE creds (see
@@ -78,17 +78,38 @@ test.describe('summarizer flow', () => {
   });
 });
 
-test.describe('chatbot flow', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.route('**/api/chat/history*', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ messages: [] }),
-      })
-    );
-  });
+/**
+ * Writes rows straight into the app's IndexedDB (database "ai-suite"), then
+ * reloads so the page reads them. Call it once the chat has mounted, which is
+ * when the app has created the database and its tables.
+ */
+async function seedLocalDb(page: Page, rows: { chatSessions?: object[]; chatMessages?: object[] }) {
+  await expect(page.getByLabel('Message', { exact: true })).toBeVisible();
+  await page.evaluate(
+    (rows) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('ai-suite');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const tx = db.transaction(['chatSessions', 'chatMessages'], 'readwrite');
+          for (const row of rows.chatSessions ?? []) tx.objectStore('chatSessions').put(row);
+          for (const row of rows.chatMessages ?? []) tx.objectStore('chatMessages').add(row);
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    rows
+  );
+  await page.reload();
+}
 
+const sessionIdOf = (page: Page) => page.url().split('/').at(-1)!;
+
+test.describe('chatbot flow', () => {
   test('sending a message renders the streamed reply', async ({ page }) => {
     await page.route('**/api/chat/send', (route) =>
       route.fulfill({
@@ -109,6 +130,35 @@ test.describe('chatbot flow', () => {
     await page.getByRole('button', { name: 'Send' }).click();
 
     await expect(page.getByText('Hello there!')).toBeVisible();
+  });
+
+  test('a reload shows the earlier messages from this browser', async ({ page }) => {
+    let requests = 0;
+    await page.route('**/api/chat/send', (route) => {
+      requests += 1;
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/x-ndjson',
+        body:
+          [
+            JSON.stringify({ type: 'response.output_text.delta', delta: 'Stored reply' }),
+            JSON.stringify({ type: 'response.completed' }),
+          ].join('\n') + '\n', // the route ends every event with a newline
+      });
+    });
+
+    await page.goto('/chatbot');
+    await page.getByLabel('Message', { exact: true }).fill('Remember me');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(page.getByText('Stored reply')).toBeVisible();
+    // The copy button appears once streaming ends, which is after the save.
+    await expect(page.getByRole('button', { name: 'Copy message' })).toHaveCount(2);
+
+    await page.reload();
+    const log = page.getByRole('log', { name: 'Chat messages' });
+    await expect(log.getByText('Remember me')).toBeVisible();
+    await expect(log.getByText('Stored reply')).toBeVisible();
+    expect(requests).toBe(1);
   });
 
   test('New Chat starts a fresh session URL', async ({ page }) => {
@@ -148,20 +198,20 @@ test.describe('chatbot flow', () => {
     expect((await privateSwitch.boundingBox())!.x).toBe(switchX);
     await expect(page).toHaveURL(/\/chatbot$/);
     await expect(page.getByText('Previous Chat Sessions')).toBeHidden();
-    await expect(page.getByText('Private chat. Nothing is saved.')).toBeVisible();
+    await expect(page.getByText('Private chat. Not saved, even in this browser.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Clear chat' })).toBeVisible();
 
     await page.getByLabel('Message', { exact: true }).fill('Hi privately');
     await page.getByRole('button', { name: 'Send' }).click();
     await expect(page.getByText('Secret reply')).toBeVisible();
-    await expect(page.getByText('Private chat. Nothing is saved.')).toBeHidden();
+    await expect(page.getByText('Private chat. Not saved, even in this browser.')).toBeHidden();
 
     await page.getByRole('button', { name: 'Clear chat' }).click();
     await expect(page.getByText('Secret reply')).toBeHidden();
-    await expect(page.getByText('Private chat. Nothing is saved.')).toBeVisible();
+    await expect(page.getByText('Private chat. Not saved, even in this browser.')).toBeVisible();
 
     expect(sentBody).toEqual({
-      private: true,
+      summary: null,
       messages: [{ role: 'user', content: 'Hi privately' }],
     });
 
@@ -172,19 +222,17 @@ test.describe('chatbot flow', () => {
   });
 
   test('previous sessions list scrolls on its own without squeezing the chat', async ({ page }) => {
-    await page.route('**/api/chat/sessions', (route) =>
-      route.fulfill({
-        json: {
-          sessions: Array.from({ length: 30 }, (_, i) => ({
-            chat_session_id: `s${i}`,
-            content: `Previous chat number ${i}`,
-            created_at: '',
-          })),
-        },
-      })
-    );
-
     await page.goto('/chatbot');
+    await seedLocalDb(page, {
+      chatSessions: Array.from({ length: 30 }, (_, i) => ({
+        id: `s${i}`,
+        title: `Previous chat number ${i}`,
+        createdAt: i,
+        updatedAt: 1000 - i,
+        summary: null,
+        summarizedCount: 0,
+      })),
+    });
     const log = page.getByRole('log', { name: 'Chat messages' });
     const heightBefore = await log.evaluate((el) => el.clientHeight);
 
@@ -204,20 +252,26 @@ test.describe('chatbot flow', () => {
   });
 
   test('only the message list scrolls, not the page', async ({ page }) => {
-    await page.route('**/api/chat/history*', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          messages: Array.from({ length: 40 }, (_, i) => ({
-            role: i % 2 ? 'assistant' : 'user',
-            content: `Message number ${i} with some filler text`,
-          })),
-        }),
-      })
-    );
-
     await page.goto('/chatbot');
+    const sessionId = sessionIdOf(page);
+    await seedLocalDb(page, {
+      chatSessions: [
+        {
+          id: sessionId,
+          title: 'Long chat',
+          createdAt: 0,
+          updatedAt: 0,
+          summary: null,
+          summarizedCount: 0,
+        },
+      ],
+      chatMessages: Array.from({ length: 40 }, (_, i) => ({
+        sessionId,
+        role: i % 2 ? 'assistant' : 'user',
+        content: `Message number ${i} with some filler text`,
+        createdAt: i,
+      })),
+    });
     const log = page.getByRole('log', { name: 'Chat messages' });
     await expect(log.getByText('Message number 39')).toBeVisible();
 

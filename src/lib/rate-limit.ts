@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { SERVICE_UNAVAILABLE_MESSAGE } from './rate-limit-messages';
 import { supabaseDb } from '@/lib/db/supabase.server-side';
 
 export function getClientIp(req: Request): string {
@@ -12,8 +13,7 @@ export function getClientIp(req: Request): string {
 // hang rather than error, hence the timeout.
 export const RATE_LIMIT_TIMEOUT_MS = 3000;
 
-export const SERVICE_UNAVAILABLE_MESSAGE =
-  'This part of the demo is resting right now. The in-browser captioner and your saved chats still work.';
+export { SERVICE_UNAVAILABLE_MESSAGE };
 
 export type RateLimitResult =
   | { status: 'allowed'; count: number }
