@@ -103,6 +103,19 @@ That gets you `api_rate_limits` and its `increment_rate_limit` function, only
 callable with the service-role key. If you're pointing at a hosted Supabase
 project instead, push the same migrations with `supabase db push`.
 
+On the live site, deploy the code first and apply migrations after:
+`20261218000000_drop_visitor_content_add_keepalive.sql` drops the old chat and
+summary tables, which older code still reads.
+
+**Keeping the free project awake.** Supabase pauses free projects after about a
+week without activity. `.github/workflows/supabase-keepalive.yml` calls the
+read-only `keepalive()` function every 3 days. Add `SUPABASE_URL` and
+`SUPABASE_SERVICE_ROLE_KEY` as repository secrets, then run the workflow once by
+hand from the Actions tab. GitHub turns scheduled workflows off in a repository
+with no commits for 60 days; re-enable it there if that happens. If the
+database still can't be reached, the paid features answer 503 with a friendly
+message instead of running without a cap.
+
 ### Run
 
 ```bash
