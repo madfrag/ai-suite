@@ -79,3 +79,7 @@ Commits `9d34095`..`4e27470`, following `docs/superpowers/plans/2026-12-18-local
 - Datenschutz (DE and EN) and the consent dialog are rewritten; `CONSENT_VERSION` is 2.
 - Checks: 189 unit tests, 40 e2e (including a11y in both themes), lint, types and bundle budget all pass.
 - Findings: Docker's disk is full, so the migration is unverified against a database. The privacy policy has never covered the image captioner. `supabase/config.toml` needed `[inbucket]` renamed to `[local_smtp]` for the current CLI. Also, Prettier pads the scope table, so earlier one-line row edits had silently missed; the table was rewritten whole.
+
+## 2026-12-18: Final review of the local-data build
+
+A fresh reviewer read the whole change (`b4340cf`..`df69865`). Fixed in `33ba5d0`, each with a test that failed first: private-mode Clear chat kept the old summary, so every later send failed with 400 and used up quota (critical); a storage or network failure left the input stuck; a history load right after the page opened could replace a conversation already started; the browser-supplied summary was sent as a system message, so a visitor could override the system prompt with it; a failed answer could log upstream text echoing the visitor's message; the chatbot's own prompt still said chats live in Supabase. Open for the owner: rate-limit rows are never deleted although the policy says per day (scope item 11). Deferred minors: scope item 12.
