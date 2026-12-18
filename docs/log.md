@@ -14,3 +14,16 @@ Findings from reading the code that day:
 - The Datenschutz page (both languages) describes Supabase Auth and Supabase storage in the EU, so it has to be rewritten.
 - `navigator.storage.estimate()` reports the whole site's storage, and that includes the in-browser caption model (~246 MB) in Cache Storage. A size warning has to sum the database's own records rather than rely on that estimate.
 - The image captioner (spec dated 2026-10-14) is still uncommitted, and its final verification task has not been done.
+
+## 2026-12-18: Owner's answers on Supabase and the UI
+
+Owner's words:
+
+> ok, if we anyway need to store the limits per user, we leave it on supabase. I just want to make it less concerning for people on their data. We anyway do not support sign in, so having supabase holding all the messages makes no sense. Local index db will be the same in terms of functionality. "If recruiters will skim it on their phones, it should only look like a terminal and keep normal buttons and inputs. " - that sounds good. We do not go hardcore, i am a frontend engenier in the end, not a BE or DB nerd
+
+Decided:
+
+- Supabase stays, but only for the rate limits. Visitors' content leaves Supabase. The reason is privacy: visitors should not have to worry about their data, and with no sign-in there is no reason for a server to hold their messages.
+- Chat messages, and the other things visitors produce, move to IndexedDB in the browser, with the same features as today.
+- The terminal UI only looks like a terminal. Buttons and inputs stay ordinary controls, because recruiters may skim the site on a phone. No typed commands.
+- Keep it simple: this is a frontend portfolio, not a backend or database showcase.
