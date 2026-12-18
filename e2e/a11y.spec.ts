@@ -161,7 +161,7 @@ for (const theme of ['light', 'dark'] as const) {
     }
     await page.goto('/chatbot', { waitUntil: 'networkidle' });
     await page.getByRole('switch', { name: 'Private mode' }).click();
-    await expect(page.getByText('Private chat. Nothing is saved.')).toBeVisible();
+    await expect(page.getByText('Private chat. Not saved, even in this browser.')).toBeVisible();
 
     const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(results.violations, formatViolations(results.violations)).toEqual([]);

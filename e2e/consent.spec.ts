@@ -4,17 +4,14 @@ const STORAGE_KEY = 'ai-suite-consent';
 
 for (const route of ['/summarizer', '/chatbot']) {
   test.describe(`consent gate — ${route}`, () => {
-    test('asks first, and sets no session before the visitor agrees', async ({ page }) => {
-      const sessionRequests: string[] = [];
+    test('asks first, and calls no API before or after the visitor agrees', async ({
+      page,
+      context,
+    }) => {
+      const apiRequests: string[] = [];
       page.on('request', (req) => {
-        if (req.url().includes('/api/auth/anonymous')) sessionRequests.push(req.url());
+        if (new URL(req.url()).pathname.startsWith('/api/')) apiRequests.push(req.url());
       });
-      await page.route('**/api/auth/anonymous', (r) =>
-        r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' })
-      );
-      await page.route('**/api/chat/history*', (r) =>
-        r.fulfill({ status: 200, contentType: 'application/json', body: '{"messages":[]}' })
-      );
 
       await page.goto(route, { waitUntil: 'networkidle' });
       const dialog = page.getByRole('dialog');
@@ -23,7 +20,7 @@ for (const route of ['/summarizer', '/chatbot']) {
         'href',
         '/datenschutz#english'
       );
-      expect(sessionRequests).toHaveLength(0);
+      expect(apiRequests).toHaveLength(0);
 
       // Not dismissible without choosing.
       await page.keyboard.press('Escape');
@@ -31,7 +28,10 @@ for (const route of ['/summarizer', '/chatbot']) {
 
       await dialog.getByRole('button', { name: /agree/i }).click();
       await expect(dialog).toBeHidden();
-      expect(sessionRequests).toHaveLength(1);
+      // Agreeing opens the tool; nothing is sent until the visitor uses it,
+      // and no session cookie is set.
+      expect(apiRequests).toHaveLength(0);
+      expect((await context.cookies()).filter((c) => c.name.startsWith('sb-'))).toEqual([]);
 
       // Remembered on reload.
       await page.reload({ waitUntil: 'networkidle' });

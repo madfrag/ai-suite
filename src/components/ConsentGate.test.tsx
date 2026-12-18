@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import ConsentGate from './ConsentGate';
-import { AnonymousAuthProvider } from '@/components/auth/anonymous-auth-provider';
+import { ConsentProvider } from '@/components/consent-provider';
 import { CONSENT_STORAGE_KEY, CONSENT_VERSION } from '@/lib/consent';
 
 const push = vi.fn();
@@ -9,11 +9,11 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 
 function renderGate() {
   return render(
-    <AnonymousAuthProvider>
+    <ConsentProvider>
       <ConsentGate>
         <p>tool content</p>
       </ConsentGate>
-    </AnonymousAuthProvider>
+    </ConsentProvider>
   );
 }
 
@@ -31,7 +31,7 @@ describe('ConsentGate', () => {
     push.mockReset();
   });
 
-  it('shows the dialog and creates no session before consent', async () => {
+  it('shows the dialog before consent', async () => {
     renderGate();
 
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
@@ -54,12 +54,12 @@ describe('ConsentGate', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
-  it('stores consent, creates the session, then renders the content', async () => {
+  it('renders the tool right after consent, with no network call', async () => {
     renderGate();
     fireEvent.click(await screen.findByRole('button', { name: /agree/i }));
 
     expect(await screen.findByText('tool content')).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledWith('/api/auth/anonymous', { method: 'POST' });
+    expect(fetchMock).not.toHaveBeenCalled();
     expect(JSON.parse(window.localStorage.getItem(CONSENT_STORAGE_KEY)!)).toMatchObject({
       v: CONSENT_VERSION,
     });
@@ -98,17 +98,5 @@ describe('ConsentGate', () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith('/'));
     expect(window.localStorage.getItem(CONSENT_STORAGE_KEY)).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('still renders the content if session creation fails', async () => {
-    fetchMock.mockRejectedValue(new Error('network'));
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    renderGate();
-
-    await act(async () => {
-      fireEvent.click(await screen.findByRole('button', { name: /agree/i }));
-    });
-
-    expect(await screen.findByText('tool content')).toBeInTheDocument();
   });
 });

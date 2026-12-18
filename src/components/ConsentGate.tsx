@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useContext } from 'react';
-import { AuthContext } from '@/components/auth/anonymous-auth-provider';
+import { ConsentContext } from '@/components/consent-provider';
 import {
   Dialog,
   DialogContent,
@@ -15,14 +15,13 @@ import { grantConsent } from '@/lib/consent';
 
 /**
  * Wraps a tool page (chat, summarizer). Children mount only once the visitor
- * has agreed *and* the anonymous session exists, so none of their on-mount
- * requests can run before consent.
+ * has agreed, so none of their on-mount work can run before consent.
  */
 export default function ConsentGate({ children }: { children: React.ReactNode }) {
-  const { consent, loading } = useContext(AuthContext);
+  const { consent } = useContext(ConsentContext);
   const router = useRouter();
 
-  if (consent === 'granted' && !loading) return <>{children}</>;
+  if (consent === 'granted') return <>{children}</>;
 
   return (
     <main
@@ -56,9 +55,9 @@ export default function ConsentGate({ children }: { children: React.ReactNode })
               outside the EU, e.g. in the USA.
             </li>
             <li>
-              Chats and saved summaries are stored in the EU until you ask for deletion. An
-              anonymous session cookie links them to your browser. Turn on private mode in the chat
-              to keep a conversation out of storage.
+              Chats and saved summaries are stored only in this browser, not on our servers.
+              Clearing your browser&apos;s site data deletes them. Turn on private mode in the chat
+              to keep a conversation from being saved at all.
             </li>
             <li>Please don&apos;t enter sensitive or personal data.</li>
           </ul>
