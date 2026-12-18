@@ -109,6 +109,26 @@ async function seedLocalDb(page: Page, rows: { chatSessions?: object[]; chatMess
   await page.reload();
 }
 
+/** How many chat messages the app has stored in this browser. */
+function countStoredMessages(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        const open = indexedDB.open('ai-suite');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const count = db.transaction('chatMessages').objectStore('chatMessages').count();
+          count.onsuccess = () => {
+            db.close();
+            resolve(count.result);
+          };
+          count.onerror = () => reject(count.error);
+        };
+      })
+  );
+}
+
 const sessionIdOf = (page: Page) => page.url().split('/').at(-1)!;
 
 test.describe('chatbot flow', () => {
@@ -153,8 +173,8 @@ test.describe('chatbot flow', () => {
     await page.getByLabel('Message', { exact: true }).fill('Remember me');
     await page.getByRole('button', { name: 'Send' }).click();
     await expect(page.getByText('Stored reply')).toBeVisible();
-    // The copy button appears once streaming ends, which is after the save.
-    await expect(page.getByRole('button', { name: 'Copy message' })).toHaveCount(2);
+    // The answer is saved in the background: wait for the data, not the screen.
+    await expect.poll(() => countStoredMessages(page)).toBe(2);
 
     await page.reload();
     const log = page.getByRole('log', { name: 'Chat messages' });

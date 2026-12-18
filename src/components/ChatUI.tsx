@@ -56,9 +56,11 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
   // storageAvailable so the messages on screen are not reloaded away.
   const [storageWriteFailed, setStorageWriteFailed] = useState(false);
   const saving = !isPrivate && storageAvailable === true;
-  // Until the storage check is done, sending is off: the history load that
-  // follows the check would otherwise replace a conversation already started.
-  const ready = storageAvailable !== null;
+  // Which session's saved history is on screen. Sending waits for it: a load
+  // still in flight would otherwise replace a conversation already started.
+  const [loadedHistoryFor, setLoadedHistoryFor] = useState<string | null>(null);
+  const historyKey = `${chatSessionId}:${saving}`;
+  const ready = storageAvailable !== null && loadedHistoryFor === historyKey;
   // The rolling summary for conversations that are not saved (private mode,
   // or no storage). Saved chats keep theirs in the browser database.
   const unsavedSummary = useRef<{ summary: string | null; summarizedCount: number }>({
@@ -93,9 +95,12 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
       setIsSummarizing(false);
       setError(null);
       unsavedSummary.current = { summary: null, summarizedCount: 0 };
-      if (!saving) return;
-      const stored = await getChatMessages(chatSessionId);
-      if (!cancelled) setMessages(stored);
+      if (saving) {
+        const stored = await getChatMessages(chatSessionId);
+        if (cancelled) return;
+        setMessages(stored);
+      }
+      setLoadedHistoryFor(`${chatSessionId}:${saving}`);
     };
 
     loadMessages();
@@ -202,14 +207,14 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
               break;
 
             case 'response.completed':
+              setIsStreaming(false);
               // Only a complete answer is saved; a broken stream saves nothing.
-              // Saved before streaming ends, so a reload right after keeps it.
+              // In the background: the screen never waits on storage.
               if (save) {
-                await addChatMessage(sessionId, { role: 'assistant', content: fullText }).catch(
-                  () => setStorageWriteFailed(true)
+                addChatMessage(sessionId, { role: 'assistant', content: fullText }).catch(() =>
+                  setStorageWriteFailed(true)
                 );
               }
-              setIsStreaming(false);
               break;
 
             case 'summary.started':
@@ -222,7 +227,7 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
                 // `covered` counts the sent messages; the stored count is absolute.
                 const summarizedCount = context.firstIndex + event.covered;
                 if (save) {
-                  await applySummary(sessionId, event.summary, summarizedCount).catch(() =>
+                  applySummary(sessionId, event.summary, summarizedCount).catch(() =>
                     setStorageWriteFailed(true)
                   );
                 } else unsavedSummary.current = { summary: event.summary, summarizedCount };

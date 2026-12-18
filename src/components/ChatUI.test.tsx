@@ -9,6 +9,12 @@ import ChatUI from './ChatUI';
 
 const SESSION = '11111111-1111-4111-8111-111111111111';
 
+// The real storage functions, wrapped so one test can make a save hang.
+vi.mock('@/lib/local-db/chat', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/lib/local-db/chat')>();
+  return { ...real, addChatMessage: vi.fn(real.addChatMessage) };
+});
+
 vi.mock('next/navigation', () => ({
   useParams: () => ({ chatSessionId: [SESSION] }),
   useRouter: () => ({ push: vi.fn() }),
@@ -57,7 +63,13 @@ beforeEach(async () => {
   vi.stubGlobal('fetch', fetchMock);
 });
 
-afterEach(() => {
+afterEach(async () => {
+  // Answers are saved in the background; let this test's writes finish so
+  // they can't land in the next test. An empty read-write transaction over
+  // every table runs only after the ones already queued.
+  await localDb.transaction('rw', localDb.tables, async () => {});
+  // restoreAllMocks leaves vi.fn wrappers alone; put the real save back.
+  vi.mocked(addChatMessage).mockReset();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -99,6 +111,29 @@ describe('ChatUI with the browser database', () => {
         { role: 'assistant', content: 'Hello there' },
       ])
     );
+  });
+
+  it('ends streaming without waiting for the answer to be saved', async () => {
+    const realAdd = (
+      await vi.importActual<typeof import('@/lib/local-db/chat')>('@/lib/local-db/chat')
+    ).addChatMessage;
+    // The user's message saves normally; the answer's save never finishes.
+    vi.mocked(addChatMessage).mockImplementation((sessionId, turn) =>
+      turn.role === 'assistant' ? new Promise(() => {}) : realAdd(sessionId, turn)
+    );
+    fetchMock.mockResolvedValue(streamResponse(answer));
+    render(<ChatUI dailyLimit={30} />);
+
+    await send('Hi');
+
+    // The copy buttons appear only once streaming has ended.
+    await waitFor(() =>
+      expect(screen.getAllByRole('button', { name: 'Copy message' })).toHaveLength(2)
+    );
+    expect(addChatMessage).toHaveBeenCalledWith(SESSION, {
+      role: 'assistant',
+      content: 'Hello there',
+    });
   });
 
   it('saves no partial answer when the stream breaks', async () => {
