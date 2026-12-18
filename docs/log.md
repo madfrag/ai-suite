@@ -95,3 +95,10 @@ Owner's words:
 - 10: Claude writes the captioner's privacy text; the owner checks it.
 - 1: yes.
 - Open question from the owner: is saving the answer before marking streaming done an anti-pattern?
+
+## 2026-12-18: Go for the Colima resize, background save and push
+
+Owner's word: "yes", to three things: restart Colima with a 50 GB disk (which also stops the odysseus containers) and check both migrations locally; switch the answer-saving to background save (item 13); push main to start the Vercel deploy.
+
+- Done: background save (`7978307`). Building its test found a real race (the first message could be wiped by the saved-history load), now fixed by sending only once that session's history is shown.
+- Colima: the VM disk is now 50 GB and the odysseus containers came back on their own (`unless-stopped`). The ext4 filesystem for Docker stayed at 30 GB: `resize2fs` online was refused. Docker uses 30.8 GB, 16.8 GB of it unused old Supabase images. The migrations are still unverified (scope item 9).
