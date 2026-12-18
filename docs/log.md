@@ -55,3 +55,9 @@ Owner's words: "yes to both, why are you asking about node version? BTW WHAT THE
 
 - Owner installed Node 24.14.0 and said "ok" to the two proposed changes. `.nvmrc` is now 24.14.0, so CI tests the Node that Vercel runs. In the owner's shell setup, `NVM_DIR` now points at `~/.nvm` instead of Homebrew's nvm folder, which `brew upgrade` had been deleting along with every installed Node.
 - The captioner's automated checks on Node 24.14.0: lint clean, type check clean, 162 unit tests pass, a11y e2e 21 of 21 (including `/image-caption` in light and dark). Still to do by hand: the manual pass in a browser and measuring the Hugging Face cost per caption, which needs real keys and purchased credits.
+
+## 2026-12-18: Implementation plan written
+
+- Plan: `docs/superpowers/plans/2026-12-18-local-data.md`, in 9 tasks.
+- One change to the design made while planning: the model gets the summary plus every message it does not cover yet, rather than only the last 5. Otherwise up to 5 messages could be dropped silently.
+- Finding: the Hugging Face path of `/api/summarize` has no rate limit at all, so its spend has no cap and it will not turn off when Supabase is down. Raised with the owner, not planned.
