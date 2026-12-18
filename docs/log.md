@@ -115,3 +115,8 @@ Owner's words: "i did supabase db push and added secrets" and "i have added SUPA
 
 - Live check after `db push`: the removed routes answer 404; a chat request with an empty body got 400 rather than 503, so the counter (the new `increment_rate_limit` with its one-day cleanup) works on the hosted database; the new privacy sections are live.
 - Decided by the owner's choice of secret: the keep-alive job authenticates with the publishable key, so GitHub never holds the service-role key. A new migration lets `anon` call `keepalive()` (a constant, no table), and the workflow sends the key only as the `apikey` header, which works for both old JWT keys and new `sb_publishable_` keys.
+
+## 2026-12-18: Production migrated, keep-alive green, local check
+
+- The owner found that this Supabase CLI targets the local stack by default: the first `db push` changed only the local database. Claude had wrongly read the working rate limit on the live site as proof of the migration (the counter function existed before). The owner then pushed with `--remote`, and the keep-alive workflow went green.
+- Local database checked (closes items 9 and 11): only `api_rate_limits` is left in `public`; `keepalive()` returns 1; anon may call `keepalive` but not `increment_rate_limit`, which only `service_role` may call; in a rolled-back transaction, a row from two days ago was deleted by the next increment. No Docker image prune was needed.
