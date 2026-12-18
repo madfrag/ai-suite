@@ -20,7 +20,11 @@ const { checkRateLimit, providers, consts, state } = vi.hoisted(() => {
 });
 
 vi.mock('@/lib/consts', () => consts);
-vi.mock('@/lib/rate-limit', () => ({ checkRateLimit, getClientIp: () => '1.2.3.4' }));
+vi.mock('@/lib/rate-limit', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/rate-limit')>()),
+  checkRateLimit,
+  getClientIp: () => '1.2.3.4',
+}));
 vi.mock('@/lib/caption/providers.server', () => {
   class UpstreamRateLimitError extends Error {}
   class UpstreamUnavailableError extends Error {}
@@ -51,7 +55,7 @@ describe('POST /api/caption', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     state.paused = false;
-    checkRateLimit.mockResolvedValue({ allowed: true, count: 3 });
+    checkRateLimit.mockResolvedValue({ status: 'allowed', count: 3 });
     providers.openai.mockResolvedValue('An openai caption.');
     providers.huggingface.mockResolvedValue('A hugging face caption.');
   });
@@ -128,7 +132,7 @@ describe('POST /api/caption', () => {
   });
 
   it('returns 429 with remaining 0 when the per-IP limit is hit, and calls no provider', async () => {
-    checkRateLimit.mockResolvedValue({ allowed: false, count: 16 });
+    checkRateLimit.mockResolvedValue({ status: 'limited', count: 16 });
     const res = await POST(postRequest({ provider: 'openai', image: jpeg() }));
 
     expect(res.status).toBe(429);
@@ -138,8 +142,8 @@ describe('POST /api/caption', () => {
 
   it('returns 429 when the shared Hugging Face budget is spent, and calls no provider', async () => {
     checkRateLimit
-      .mockResolvedValueOnce({ allowed: true, count: 1 })
-      .mockResolvedValueOnce({ allowed: false, count: 101 });
+      .mockResolvedValueOnce({ status: 'allowed', count: 1 })
+      .mockResolvedValueOnce({ status: 'limited', count: 101 });
     const res = await POST(postRequest({ provider: 'huggingface', image: jpeg() }));
 
     expect(res.status).toBe(429);
@@ -195,5 +199,25 @@ describe('POST /api/caption', () => {
     providers.openai.mockResolvedValueOnce('');
     res = await POST(postRequest({ provider: 'openai', image: jpeg() }));
     expect(res.status).toBe(502);
+  });
+
+  it('answers 503 with reason "unavailable" when the per-visitor counter is unavailable', async () => {
+    checkRateLimit.mockResolvedValue({ status: 'unavailable' });
+    const res = await POST(postRequest({ provider: 'openai', image: jpeg() }));
+    expect(res.status).toBe(503);
+    const body = await res.json();
+    expect(body.reason).toBe('unavailable');
+    expect(body.limit).toBe(15);
+    expect(providers.openai).not.toHaveBeenCalled();
+  });
+
+  it('answers 503 with reason "unavailable" when the shared Hugging Face counter is unavailable', async () => {
+    checkRateLimit
+      .mockResolvedValueOnce({ status: 'allowed', count: 1 })
+      .mockResolvedValueOnce({ status: 'unavailable' });
+    const res = await POST(postRequest({ provider: 'huggingface', image: jpeg() }));
+    expect(res.status).toBe(503);
+    expect((await res.json()).reason).toBe('unavailable');
+    expect(providers.huggingface).not.toHaveBeenCalled();
   });
 });

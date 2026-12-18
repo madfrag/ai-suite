@@ -1,5 +1,22 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { checkRateLimit, create } = vi.hoisted(() => ({
+  checkRateLimit: vi.fn(),
+  create: vi.fn(),
+}));
+
+vi.mock('@/lib/rate-limit', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/rate-limit')>()),
+  checkRateLimit,
+  getClientIp: () => '1.2.3.4',
+}));
+vi.mock('openai', () => ({
+  default: class {
+    responses = { create };
+  },
+}));
+
 import { POST } from './route';
 
 function postRequest(body: unknown) {
@@ -10,6 +27,11 @@ function postRequest(body: unknown) {
 }
 
 describe('POST /api/summarize', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    checkRateLimit.mockResolvedValue({ status: 'allowed', count: 1 });
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -55,5 +77,40 @@ describe('POST /api/summarize', () => {
     const res = await POST(postRequest({ text: 'hello world', provider: 'huggingface' }));
     expect(res.status).toBe(422);
     expect((await res.json()).error).toMatch(/couldn't process this text/i);
+  });
+
+  it('answers 503 with reason "unavailable" for OpenAI when the counter is unavailable', async () => {
+    checkRateLimit.mockResolvedValue({ status: 'unavailable' });
+    const res = await POST(postRequest({ text: 'hello world', provider: 'openai' }));
+    expect(res.status).toBe(503);
+    expect((await res.json()).reason).toBe('unavailable');
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('limits the Hugging Face summarizer per IP', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    checkRateLimit.mockResolvedValue({ status: 'limited', count: 11 });
+    const res = await POST(postRequest({ text: 'hello world', provider: 'huggingface' }));
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toBe(
+      'Daily Hugging Face summary limit reached (10/day). Try again tomorrow.'
+    );
+    expect(checkRateLimit).toHaveBeenCalledWith({
+      ipAddress: '1.2.3.4',
+      endpoint: 'summarize-huggingface',
+      limit: 10,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('answers 503 for Hugging Face when the counter is unavailable', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    checkRateLimit.mockResolvedValue({ status: 'unavailable' });
+    const res = await POST(postRequest({ text: 'hello world', provider: 'huggingface' }));
+    expect(res.status).toBe(503);
+    expect((await res.json()).reason).toBe('unavailable');
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { db, create } = vi.hoisted(() => ({
+const { db, create, checkRateLimit } = vi.hoisted(() => ({
+  checkRateLimit: vi.fn(),
   db: {
     addUserMessage: vi.fn(),
     addAssistantMessage: vi.fn(),
@@ -13,8 +14,9 @@ const { db, create } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/chatbot/messages.server', () => ({ chatbotMessagesServer: db }));
-vi.mock('@/lib/rate-limit', () => ({
-  checkRateLimit: vi.fn().mockResolvedValue({ allowed: true, count: 1 }),
+vi.mock('@/lib/rate-limit', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/rate-limit')>()),
+  checkRateLimit,
   getClientIp: () => '127.0.0.1',
 }));
 vi.mock('openai', () => ({
@@ -40,6 +42,7 @@ async function* fakeStream() {
 describe('POST /api/chat/send', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    checkRateLimit.mockResolvedValue({ status: 'allowed', count: 1 });
     create.mockResolvedValue(fakeStream());
     db.getChatSessionMessages.mockResolvedValue([{ role: 'user', content: 'hello' }]);
   });
@@ -75,5 +78,15 @@ describe('POST /api/chat/send', () => {
 
     expect(db.addUserMessage).toHaveBeenCalledWith({ content: 'hello', chatSessionId: 's1' });
     expect(db.addAssistantMessage).toHaveBeenCalledWith({ content: 'hi', chatSessionId: 's1' });
+  });
+
+  it('answers 503 with reason "unavailable" when the counter is unavailable', async () => {
+    checkRateLimit.mockResolvedValue({ status: 'unavailable' });
+    const res = await POST(
+      postRequest({ private: true, messages: [{ role: 'user', content: 'hello' }] })
+    );
+    expect(res.status).toBe(503);
+    expect((await res.json()).reason).toBe('unavailable');
+    expect(create).not.toHaveBeenCalled();
   });
 });

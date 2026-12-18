@@ -5,7 +5,7 @@ import { chatbotMessagesServer } from '@/lib/chatbot/messages.server';
 import { CHAT_DAILY_LIMIT, OPENAI_CHAT_MODEL, SYSTEM_PROMPT } from '@/lib/consts';
 import { isOverThreshold, RECENT_WINDOW, shouldRefreshSummary } from '@/lib/chatbot/summarize';
 import { parsePrivateMessages } from '@/lib/chatbot/private';
-import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { checkRateLimit, getClientIp, unavailableResponse } from '@/lib/rate-limit';
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
 
@@ -20,13 +20,14 @@ async function summarizeMessages(messages: { role: string; content: string }[]) 
 }
 
 export async function POST(req: Request) {
-  const { allowed } = await checkRateLimit({
+  const rateLimit = await checkRateLimit({
     ipAddress: getClientIp(req),
     endpoint: 'chat',
     limit: CHAT_DAILY_LIMIT,
   });
 
-  if (!allowed) {
+  if (rateLimit.status === 'unavailable') return unavailableResponse();
+  if (rateLimit.status === 'limited') {
     return NextResponse.json(
       { error: `Daily message limit reached (${CHAT_DAILY_LIMIT}/day). Try again tomorrow.` },
       { status: 429 }

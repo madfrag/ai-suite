@@ -13,7 +13,7 @@ import {
   captionWithHuggingFace,
   captionWithOpenAI,
 } from '@/lib/caption/providers.server';
-import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { checkRateLimit, getClientIp, unavailableResponse } from '@/lib/rate-limit';
 
 const PROVIDER_LABEL = { openai: 'OpenAI', huggingface: 'Hugging Face' } as const;
 
@@ -49,14 +49,16 @@ export async function POST(req: Request) {
   if (!validated.ok) return fail(validated.status, validated.error, { remaining: limit, limit });
 
   // Limits come after validation, so a bad request never spends quota.
-  const { allowed, count } = await checkRateLimit({
+  const rateLimit = await checkRateLimit({
     ipAddress: getClientIp(req),
     endpoint: `caption-${provider}`,
     limit,
   });
-  const remaining = Math.max(limit - count, 0);
+  // No `remaining` when unavailable: the client keeps its last count.
+  if (rateLimit.status === 'unavailable') return unavailableResponse({ limit });
+  const remaining = Math.max(limit - rateLimit.count, 0);
 
-  if (!allowed) {
+  if (rateLimit.status === 'limited') {
     return fail(
       429,
       `Daily ${PROVIDER_LABEL[provider]} caption limit reached (${limit}/day). Try again tomorrow.`,
@@ -70,7 +72,8 @@ export async function POST(req: Request) {
       endpoint: 'caption-huggingface-global',
       limit: CAPTION_HUGGINGFACE_GLOBAL_DAILY_LIMIT,
     });
-    if (!shared.allowed) {
+    if (shared.status === 'unavailable') return unavailableResponse({ limit });
+    if (shared.status === 'limited') {
       return fail(
         429,
         "The demo's shared Hugging Face budget for today is used up. Try another panel, or come back tomorrow.",

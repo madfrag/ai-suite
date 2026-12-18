@@ -85,7 +85,7 @@ one is easy to miss since it's a separate key from the other two — without it 
 rate limiter fails with `supabaseKey is required`). Everything else is optional:
 
 - `OPENAI_CHAT_MODEL` / `OPENAI_SUMMARY_MODEL` — override the model used for chat vs. summarization independently. Both fall back to `gpt-5-nano` if unset (and log a warning saying so).
-- `CHAT_DAILY_LIMIT` / `SUMMARIZE_DAILY_LIMIT` — per-IP daily caps, default to 30 and 20.
+- `CHAT_DAILY_LIMIT` / `SUMMARIZE_DAILY_LIMIT` / `SUMMARIZE_HUGGINGFACE_DAILY_LIMIT` — per-IP daily caps, default to 30, 20 and 10. If the counter in Supabase can't be reached within 3 seconds, the paid features refuse requests (HTTP 503) rather than run without a cap.
 - `OPENAI_CAPTION_MODEL` / `HUGGINGFACE_CAPTION_MODEL` — models for the image captioner's two server panels. They fall back to `gpt-5-nano` and `google/gemma-3-12b-it`.
 - `CAPTION_OPENAI_DAILY_LIMIT` / `CAPTION_HUGGINGFACE_DAILY_LIMIT` — per-IP daily caps for captions, default to 15 and 10.
 - `CAPTION_HUGGINGFACE_GLOBAL_DAILY_LIMIT` — site-wide daily cap on Hugging Face captions across all visitors, defaults to 100 (it is billed per request).

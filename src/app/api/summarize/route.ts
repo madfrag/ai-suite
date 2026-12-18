@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import OpenAI from 'openai';
-import { OPENAI_SUMMARY_MODEL, SUMMARIZE_DAILY_LIMIT } from '@/lib/consts';
-import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import {
+  OPENAI_SUMMARY_MODEL,
+  SUMMARIZE_DAILY_LIMIT,
+  SUMMARIZE_HUGGINGFACE_DAILY_LIMIT,
+} from '@/lib/consts';
+import { checkRateLimit, getClientIp, unavailableResponse } from '@/lib/rate-limit';
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
 
@@ -23,21 +27,20 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unknown provider.' }, { status: 400 });
   }
 
-  if (provider === 'openai') {
-    const { allowed } = await checkRateLimit({
-      ipAddress: getClientIp(req),
-      endpoint: 'summarize',
-      limit: SUMMARIZE_DAILY_LIMIT,
-    });
+  const limit = provider === 'openai' ? SUMMARIZE_DAILY_LIMIT : SUMMARIZE_HUGGINGFACE_DAILY_LIMIT;
+  const rateLimit = await checkRateLimit({
+    ipAddress: getClientIp(req),
+    endpoint: provider === 'openai' ? 'summarize' : 'summarize-huggingface',
+    limit,
+  });
 
-    if (!allowed) {
-      return NextResponse.json(
-        {
-          error: `Daily summary limit reached (${SUMMARIZE_DAILY_LIMIT}/day). Try again tomorrow.`,
-        },
-        { status: 429 }
-      );
-    }
+  if (rateLimit.status === 'unavailable') return unavailableResponse();
+  if (rateLimit.status === 'limited') {
+    const label = provider === 'openai' ? '' : 'Hugging Face ';
+    return NextResponse.json(
+      { error: `Daily ${label}summary limit reached (${limit}/day). Try again tomorrow.` },
+      { status: 429 }
+    );
   }
 
   try {

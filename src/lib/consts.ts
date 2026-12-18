@@ -34,6 +34,14 @@ export const SUMMARIZE_DAILY_LIMIT = resolveNumberEnv(
   20
 );
 
+// The Hugging Face summarizer is billed against prepaid credits, which cap the
+// total; this per-IP cap keeps one visitor from using up the whole balance.
+export const SUMMARIZE_HUGGINGFACE_DAILY_LIMIT = resolveNumberEnv(
+  process.env.SUMMARIZE_HUGGINGFACE_DAILY_LIMIT,
+  'SUMMARIZE_HUGGINGFACE_DAILY_LIMIT',
+  10
+);
+
 export const OPENAI_CAPTION_MODEL = resolveModel(
   process.env.OPENAI_CAPTION_MODEL,
   'OPENAI_CAPTION_MODEL',
