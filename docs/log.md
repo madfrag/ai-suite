@@ -148,3 +148,11 @@ Owner's words: "yes, and start with new UI"
 - Decided: the UI redesign (item 3) comes before caption history (item 2), reversing the earlier order.
 - Groq's services agreement (§4.2): it may not use inputs or outputs to train models unless the customer allows it; EU transfers are covered by the SCCs in its DPA. Open point: §3.6 says the DPA does not cover "Beta Services", which include products marked "preview", and the Qwen model is marked Preview.
 - Built: the caption panel now uses Groq (`qwen/qwen3.8-27b`), 5 a day per visitor, 90 a day site-wide, pause switch `CAPTION_GROQ_PAUSED`. Claude's call: Groq's own 429 gives "Groq is busy, try again in a minute" rather than the resting message, because its limits are per minute as well as per day. The privacy policy and consent dialog name Groq; `CONSENT_VERSION` is now 3, because a new recipient of visitors' data needs fresh consent. The Hugging Face summarizer is unchanged.
+
+## 2026-12-18: Terminal UI, first direction
+
+Owner's words: "nono, wait. We do not think on "what should a recruiter take away in the first few seconds on the home page?".... forget about it. I woul add on buttons - smth in a style of far manager. Lets create a sample html with styles which contains all the elements we have in the app so far so we see everything at one place w/o changing current screens. No react, just html +css. As for the pallete - i would re-use the current one, let me know if objections"
+
+- Decided: no "first few seconds" framing. Buttons in the style of Far Manager. Keep the current palette.
+- Next: one plain HTML + CSS sample page (no React) showing every element the app has, in the new style, without touching the real screens.
+- Sample built: `docs/design/terminal-ui-sample.html` (plain HTML + CSS, both themes, every element and state the app has). The palette is kept; Claude's two calls for text contrast: in dark mode, highlighted text uses the app's yellow accent (#e6b800, 5.3:1), because the app's red as text on teal is 2.1:1; in light mode, highlighted text uses a darker red (#a8391f, 5.6:1), because the app's red is 4.46:1, just under the 4.5:1 small text needs. Window lines use the text colour, because the light border colour is 1.3:1 and too faint for frames. Red stays the fill for default buttons and error boxes.

@@ -1,0 +1,1145 @@
+<!doctype html>
+<!--
+  Terminal UI sample: every element the app has today, restyled, on one page.
+  Plain HTML + CSS, no build step and no JavaScript; the theme switch is a
+  checkbox read by :has(). Open the file in a browser. It changes no real screen.
+  Palette: the app's current colours (src/app/globals.css), plus two text
+  "highlight" tones picked for contrast (see the --hot comment).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Suite: terminal UI sample</title>
+    <style>
+      /* ---------- Tokens: the app's palette ---------- */
+      :root {
+        --bg: #f3efe7;
+        --fg: #23404a;
+        --card: #ffffff;
+        --muted: #ede6d8;
+        --muted-fg: #6b6152;
+        --primary: #c1432b; /* fills only: white text on it is 5.1:1 */
+        --on-primary: #ffffff;
+        /* Text highlights (hotkey letters, prompts). The app's red as text is
+           4.46:1 on the light background, just under the 4.5 small text needs,
+           so the light theme uses a darker red (5.6:1). */
+        --hot: #a8391f;
+        --frame: #23404a; /* window lines: the app's light border is 1.3:1, too faint for frames */
+        --sel-bg: #23404a; /* selection and focus: the colours inverted */
+        --sel-fg: #f3efe7;
+        --shadow: rgb(35 64 74 / 0.28);
+        --ok: #2e7d32;
+        --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        color-scheme: light;
+      }
+      html:has(#theme-dark:checked) {
+        --bg: #244855;
+        --fg: #fbe9d0;
+        --card: #2c3e45;
+        --muted: #3a5763;
+        --muted-fg: #fbe9d0;
+        --primary: #d13d24; /* white on it: 4.8:1 */
+        --on-primary: #ffffff;
+        /* The app's red as text on teal is 2.1:1, unreadable, so dark-theme
+           highlights use the app's own yellow accent (5.3:1). */
+        --hot: #e6b800;
+        --frame: #90aead;
+        --sel-bg: #fbe9d0;
+        --sel-fg: #244855;
+        --shadow: rgb(0 0 0 / 0.45);
+        --ok: #81c784;
+        color-scheme: dark;
+      }
+
+      /* ---------- Base ---------- */
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        background: var(--bg);
+        color: var(--fg);
+        font: 15px/1.55 var(--mono);
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        padding: 0 0 4.5rem;
+      }
+      main {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 1rem;
+        display: grid;
+        gap: 2.25rem;
+      }
+      a {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      a:hover {
+        color: var(--hot);
+      }
+      :focus-visible {
+        outline: 2px solid var(--hot);
+        outline-offset: 2px;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        font-weight: 700;
+      }
+      p {
+        margin: 0;
+      }
+      .muted {
+        color: var(--muted-fg);
+      }
+      .hot {
+        color: var(--hot);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+      }
+      .stack {
+        display: grid;
+        gap: 0.75rem;
+      }
+      .grid-3 {
+        display: grid;
+        gap: 1.5rem;
+        grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      /* Section labels of this sample, not part of the design */
+      .sample-label {
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted-fg);
+        border-bottom: 1px dashed var(--frame);
+        padding-bottom: 0.25rem;
+        margin-bottom: 0.75rem;
+      }
+
+      /* ---------- Window: a Far Manager style box with a title in the top line ---------- */
+      .win {
+        position: relative;
+        background: var(--card);
+        border: 3px double var(--frame);
+        padding: 1.25rem 1rem 1rem;
+        box-shadow: 0.5rem 0.5rem 0 var(--shadow);
+      }
+      .win > .win-title {
+        position: absolute;
+        top: -0.85rem;
+        left: 50%;
+        translate: -50% 0;
+        background: var(--card);
+        padding: 0 0.5rem;
+        font-size: 1rem;
+        line-height: 1.6;
+        font-weight: 700;
+        white-space: nowrap;
+        max-width: calc(100% - 2rem);
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .win > .win-title.left {
+        left: 1rem;
+        translate: none;
+      }
+      .win.flat {
+        box-shadow: none;
+      }
+      .win.single {
+        border: 1px solid var(--frame);
+      }
+      /* Error window: Far Manager shows errors in a red box */
+      .win.error {
+        background: var(--primary);
+        color: var(--on-primary);
+        border-color: var(--on-primary);
+      }
+      .win.error > .win-title {
+        background: var(--primary);
+      }
+
+      /* ---------- Buttons: [ Label ], the default action as { Label } ---------- */
+      .btn {
+        font: inherit;
+        color: var(--fg);
+        background: transparent;
+        border: 0;
+        padding: 0.35rem 0.25rem;
+        min-height: 2.75rem; /* touch target */
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .btn::before {
+        content: '[ ';
+      }
+      .btn::after {
+        content: ' ]';
+      }
+      .btn.default::before {
+        content: '{ ';
+      }
+      .btn.default::after {
+        content: ' }';
+      }
+      .btn.default {
+        background: var(--primary);
+        color: var(--on-primary);
+        padding-inline: 0.5rem;
+      }
+      .btn:hover,
+      .btn:focus-visible {
+        background: var(--sel-bg);
+        color: var(--sel-fg);
+        outline: none;
+      }
+      .btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+        background: transparent;
+        color: var(--fg);
+      }
+      .btn .key {
+        color: var(--hot);
+        text-decoration: underline;
+      }
+      .btn.default .key,
+      .btn:hover .key,
+      .btn:focus-visible .key {
+        color: inherit;
+      }
+      .btn.small {
+        min-height: 2rem;
+        font-size: 0.85rem;
+      }
+
+      /* ---------- Inputs ---------- */
+      .field {
+        display: grid;
+        gap: 0.35rem;
+      }
+      .field > label {
+        font-size: 0.85rem;
+      }
+      .input,
+      .textarea,
+      .select {
+        font: inherit;
+        color: var(--fg);
+        background: var(--muted);
+        border: 0;
+        border-bottom: 2px solid var(--frame);
+        padding: 0.5rem 0.6rem;
+        width: 100%;
+        min-height: 2.75rem;
+        border-radius: 0;
+      }
+      .textarea {
+        min-height: 8rem;
+        resize: vertical;
+      }
+      .input:focus,
+      .textarea:focus,
+      .select:focus {
+        outline: none;
+        border-bottom-color: var(--hot);
+        background: var(--card);
+      }
+      .input::placeholder,
+      .textarea::placeholder {
+        color: var(--muted-fg);
+      }
+      .select {
+        appearance: none;
+        background-image: linear-gradient(45deg, transparent 50%, var(--fg) 50%),
+          linear-gradient(135deg, var(--fg) 50%, transparent 50%);
+        background-position:
+          calc(100% - 1.1rem) 55%,
+          calc(100% - 0.75rem) 55%;
+        background-size: 0.35rem 0.35rem;
+        background-repeat: no-repeat;
+        padding-right: 2rem;
+      }
+
+      /* Prompt line: the chat input, with a terminal prompt and a blinking cursor */
+      .prompt {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        background: var(--muted);
+        border-bottom: 2px solid var(--frame);
+        padding: 0.5rem 0.6rem;
+      }
+      .prompt:focus-within {
+        border-bottom-color: var(--hot);
+        background: var(--card);
+      }
+      .prompt .sigil {
+        color: var(--hot);
+        font-weight: 700;
+        line-height: 1.75rem;
+      }
+      .prompt textarea {
+        flex: 1;
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: 0;
+        resize: none;
+        min-height: 1.75rem;
+        padding: 0;
+        outline: none;
+        caret-color: var(--hot);
+        field-sizing: content;
+        max-height: 10rem;
+      }
+
+      .cursor {
+        display: inline-block;
+        width: 0.6em;
+        height: 1.1em;
+        vertical-align: text-bottom;
+        background: var(--hot);
+        animation: blink 1.06s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      /* Checkbox and radio in Far Manager style: [x] and (•), real inputs underneath */
+      .check {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        cursor: pointer;
+      }
+      .check input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .check .box::before {
+        content: '[ ]';
+        white-space: pre;
+      }
+      .check input:checked + .box::before {
+        content: '[x]';
+        color: var(--hot);
+      }
+      .check.radio .box::before {
+        content: '( )';
+      }
+      .check.radio input:checked + .box::before {
+        content: '(•)';
+      }
+      .check input:focus-visible + .box {
+        outline: 2px solid var(--hot);
+        outline-offset: 2px;
+      }
+
+      /* ---------- Top bar and the F-key bar (navigation) ---------- */
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.25rem 1rem;
+        background: var(--sel-bg);
+        color: var(--sel-fg);
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      .topbar a {
+        text-decoration: none;
+        font-weight: 700;
+      }
+      .topbar .btn {
+        color: var(--sel-fg);
+      }
+      .topbar .btn:hover,
+      .topbar .btn:focus-visible {
+        background: var(--bg);
+        color: var(--fg);
+      }
+      .keybar {
+        position: fixed;
+        inset: auto 0 0 0;
+        display: flex;
+        overflow-x: auto;
+        background: var(--bg);
+        border-top: 1px solid var(--frame);
+        z-index: 5;
+        scrollbar-width: none;
+      }
+      .keybar a {
+        flex: 1 0 auto;
+        display: flex;
+        align-items: center;
+        min-height: 2.75rem;
+        text-decoration: none;
+        white-space: nowrap;
+        padding-right: 0.25rem;
+      }
+      .keybar a b {
+        padding: 0 0.3rem 0 0.6rem;
+        font-weight: 400;
+      }
+      .keybar a span {
+        flex: 1;
+        background: var(--sel-bg);
+        color: var(--sel-fg);
+        padding: 0.15rem 0.5rem;
+      }
+      .keybar a[aria-current='page'] span,
+      .keybar a:hover span {
+        background: var(--primary);
+        color: var(--on-primary);
+      }
+      .keybar a[aria-disabled='true'] {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+
+      /* ---------- Panel table (Far's file panel): sessions, saved summaries ---------- */
+      .panel {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      .panel caption {
+        text-align: left;
+        padding-bottom: 0.5rem;
+        color: var(--muted-fg);
+      }
+      .panel th {
+        text-align: left;
+        color: var(--hot);
+        font-weight: 400;
+        border-bottom: 1px solid var(--frame);
+        padding: 0.25rem 0.5rem;
+      }
+      .panel td {
+        padding: 0.35rem 0.5rem;
+        border-bottom: 1px dashed color-mix(in srgb, var(--frame) 40%, transparent);
+      }
+      .panel td + td,
+      .panel th + th {
+        border-left: 1px solid var(--frame);
+      }
+      .panel tr.selected td {
+        background: var(--sel-bg);
+        color: var(--sel-fg);
+      }
+      .panel tbody tr:hover td {
+        background: var(--muted);
+      }
+      .panel tbody tr.selected:hover td {
+        background: var(--sel-bg);
+      }
+      .panel a {
+        text-decoration: none;
+        display: block;
+      }
+      .num {
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      /* ---------- Chat log ---------- */
+      .log {
+        display: grid;
+        gap: 0.9rem;
+        max-height: 26rem;
+        overflow-y: auto;
+        padding-right: 0.25rem;
+      }
+      .msg {
+        display: grid;
+        grid-template-columns: 4.5ch 1fr;
+        gap: 0.5rem;
+      }
+      .msg .who {
+        color: var(--hot);
+        font-weight: 700;
+      }
+      .msg.ai .who {
+        color: var(--muted-fg);
+      }
+      .msg .body {
+        white-space: pre-wrap;
+      }
+      .msg .tools {
+        grid-column: 2;
+        display: flex;
+        gap: 0.5rem;
+      }
+      .status-line {
+        color: var(--muted-fg);
+        font-size: 0.9rem;
+      }
+      .spinner::before {
+        content: '|';
+        display: inline-block;
+        width: 1ch;
+        animation: spin 0.6s steps(4) infinite;
+      }
+      @keyframes spin {
+        0% {
+          content: '|';
+        }
+        25% {
+          content: '/';
+        }
+        50% {
+          content: '-';
+        }
+        75% {
+          content: '\\';
+        }
+      }
+      code,
+      pre {
+        font: inherit;
+        background: var(--muted);
+        padding: 0 0.25rem;
+      }
+      pre {
+        padding: 0.6rem;
+        overflow-x: auto;
+      }
+
+      /* ---------- Tabs (Far's panel titles) ---------- */
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        border-bottom: 1px solid var(--frame);
+      }
+      .tab {
+        font: inherit;
+        color: var(--fg);
+        background: transparent;
+        border: 0;
+        padding: 0.4rem 0.75rem;
+        min-height: 2.75rem;
+        cursor: pointer;
+      }
+      .tab[aria-selected='true'] {
+        background: var(--sel-bg);
+        color: var(--sel-fg);
+      }
+      .tab:hover:not([aria-selected='true']) {
+        background: var(--muted);
+      }
+
+      /* ---------- Progress, badges, notes ---------- */
+      progress {
+        appearance: none;
+        width: 100%;
+        height: 1.1rem;
+        border: 1px solid var(--frame);
+        background: var(--muted);
+      }
+      progress::-webkit-progress-bar {
+        background: repeating-linear-gradient(
+          90deg,
+          var(--muted) 0 0.55rem,
+          color-mix(in srgb, var(--frame) 25%, var(--muted)) 0.55rem 0.6rem
+        );
+      }
+      progress::-webkit-progress-value {
+        background: repeating-linear-gradient(90deg, var(--hot) 0 0.55rem, transparent 0.55rem 0.6rem);
+      }
+      progress::-moz-progress-bar {
+        background: repeating-linear-gradient(90deg, var(--hot) 0 0.55rem, transparent 0.55rem 0.6rem);
+      }
+      .badge {
+        display: inline-block;
+        padding: 0 0.4rem;
+        font-size: 0.8rem;
+        background: var(--muted);
+        border: 1px solid var(--frame);
+      }
+      .badge.hot {
+        background: var(--primary);
+        color: var(--on-primary);
+        border-color: var(--primary);
+      }
+      .note {
+        font-size: 0.8rem;
+        color: var(--muted-fg);
+      }
+      .ok {
+        color: var(--ok);
+      }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        display: grid;
+        gap: 1rem;
+        padding: 1.5rem 0 0.5rem;
+      }
+      .hero .title {
+        font-size: clamp(1.6rem, 6vw, 3.2rem);
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+      }
+      .hero .title .prompt-sign {
+        color: var(--hot);
+      }
+
+      /* ---------- Feature list (home) ---------- */
+      .features .win h3 {
+        font-size: 1rem;
+      }
+      .features ul {
+        margin: 0;
+        padding-left: 1.2rem;
+        font-size: 0.85rem;
+      }
+      .features li::marker {
+        content: '- ';
+        color: var(--hot);
+      }
+
+      /* ---------- Drop zone and image ---------- */
+      .drop {
+        display: grid;
+        place-items: center;
+        gap: 0.5rem;
+        text-align: center;
+        min-height: 11rem;
+        border: 2px dashed var(--frame);
+        background: var(--muted);
+        padding: 1rem;
+      }
+      .drop.dragging {
+        border-style: solid;
+        border-color: var(--hot);
+        background: var(--card);
+      }
+      .preview {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        border: 1px solid var(--frame);
+        background:
+          linear-gradient(135deg, color-mix(in srgb, var(--hot) 30%, transparent), transparent 60%),
+          repeating-linear-gradient(0deg, var(--muted) 0 6px, var(--card) 6px 12px);
+        display: grid;
+        place-items: center;
+        color: var(--muted-fg);
+        font-size: 0.85rem;
+      }
+
+      /* ---------- Toast and dialog ---------- */
+      .toast {
+        display: inline-block;
+        background: var(--sel-bg);
+        color: var(--sel-fg);
+        padding: 0.4rem 0.8rem;
+        box-shadow: 0.35rem 0.35rem 0 var(--shadow);
+      }
+      .dialog-demo {
+        position: relative;
+        display: grid;
+        place-items: center;
+        padding: 2.5rem 1rem;
+        background: repeating-linear-gradient(
+          45deg,
+          color-mix(in srgb, var(--fg) 12%, transparent) 0 2px,
+          transparent 2px 7px
+        );
+      }
+      .dialog-demo .win {
+        max-width: 34rem;
+        width: 100%;
+      }
+
+      /* ---------- Legal text, footer ---------- */
+      .prose {
+        display: grid;
+        gap: 0.75rem;
+        max-width: 68ch;
+      }
+      .prose h2 {
+        font-size: 1.05rem;
+      }
+      .prose h2::before {
+        content: '## ';
+        color: var(--hot);
+      }
+      .prose h3 {
+        font-size: 0.95rem;
+      }
+      .prose h3::before {
+        content: '### ';
+        color: var(--hot);
+      }
+      .prose ul {
+        margin: 0;
+        padding-left: 1.2rem;
+      }
+      .prose li::marker {
+        content: '* ';
+        color: var(--hot);
+      }
+      footer {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 1rem;
+        border-top: 1px solid var(--frame);
+        font-size: 0.85rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .cursor,
+        .spinner::before {
+          animation: none;
+        }
+      }
+      @media (max-width: 40rem) {
+        html {
+          font-size: 14px;
+        }
+        .win {
+          box-shadow: 0.3rem 0.3rem 0 var(--shadow);
+        }
+        .topbar .hide-sm {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- The theme switch drives the CSS through :has(); in the app it stays the existing toggle. -->
+    <header class="topbar">
+      <a href="#home" aria-label="Go to homepage">~/ai-suite</a>
+      <div class="row">
+        <span class="hide-sm">AI tools by a frontend engineer</span>
+        <label class="check" style="min-height: 2.25rem">
+          <input type="checkbox" id="theme-dark" />
+          <span class="box" aria-hidden="true"></span>
+          <span>Dark</span>
+        </label>
+      </div>
+    </header>
+
+    <main>
+      <!-- ============ HOME ============ -->
+      <section id="home" aria-labelledby="home-h">
+        <p class="sample-label">Home: hero</p>
+        <div class="hero">
+          <h1 class="title" id="home-h">
+            <span class="prompt-sign">&gt;</span> AI Suite<span class="cursor" aria-hidden="true"></span>
+          </h1>
+          <p class="muted">
+            A frontend portfolio demo: a chatbot, a summarizer and an image captioner, with your data kept
+            in your browser.
+          </p>
+          <div class="row">
+            <a class="btn default" href="#chat" style="text-decoration: none"><span class="key">S</span>tart chatting</a>
+            <a class="btn" href="#about" style="text-decoration: none"><span class="key">A</span>bout</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="features" aria-labelledby="features-h">
+        <p class="sample-label">Home: tools</p>
+        <h2 id="features-h" class="sr-only">Tools</h2>
+        <div class="grid-3">
+          <article class="win">
+            <h3 class="win-title left">AI Chatbot</h3>
+            <div class="stack">
+              <p>Chat with an AI that knows this project. History stays in your browser.</p>
+              <ul>
+                <li>Streaming answers, several sessions</li>
+                <li>Private mode saves nothing</li>
+              </ul>
+              <div class="row"><a class="btn small" href="#chat" style="text-decoration: none">Open</a></div>
+            </div>
+          </article>
+          <article class="win">
+            <h3 class="win-title left">Text Summarizer</h3>
+            <div class="stack">
+              <p>Paste long articles and get concise summaries from OpenAI and Hugging Face.</p>
+              <ul>
+                <li>5 bullet points or a short abstract</li>
+                <li>Saved summaries stay in your browser</li>
+              </ul>
+              <div class="row"><a class="btn small" href="#summarizer" style="text-decoration: none">Open</a></div>
+            </div>
+          </article>
+          <article class="win">
+            <h3 class="win-title left">Image Caption Generator</h3>
+            <div class="stack">
+              <p>Compare captions from OpenAI, Groq and a model running in your browser.</p>
+              <ul>
+                <li>Three panels side by side</li>
+                <li>The browser model never uploads</li>
+              </ul>
+              <div class="row"><a class="btn small" href="#caption" style="text-decoration: none">Open</a></div>
+            </div>
+          </article>
+          <article class="win flat" aria-disabled="true" style="opacity: 0.6">
+            <h3 class="win-title left">Resume Analyzer</h3>
+            <div class="stack">
+              <p>Upload your resume and receive detailed feedback and optimization tips.</p>
+              <div class="row"><span class="badge">Coming soon</span></div>
+            </div>
+          </article>
+          <article class="win single">
+            <h3 class="win-title left">How it works</h3>
+            <div class="stack note">
+              <p>Expandable "how it works" text per tool, in a single-line box.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ CHAT ============ -->
+      <section id="chat" aria-labelledby="chat-h">
+        <p class="sample-label">Chatbot</p>
+        <div class="grid-3" style="grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr)">
+          <div class="win">
+            <h2 class="win-title" id="chat-h">AI Chatbot · Private</h2>
+            <div class="stack">
+              <div class="row" style="justify-content: space-between">
+                <label class="check">
+                  <input type="checkbox" checked />
+                  <span class="box" aria-hidden="true"></span>
+                  <span>Private mode</span>
+                </label>
+                <div class="row">
+                  <button class="btn small" type="button"><span class="key">N</span>ew chat</button>
+                  <button class="btn small" type="button"><span class="key">C</span>lear chat</button>
+                </div>
+              </div>
+
+              <div class="log" role="log" aria-label="Chat messages">
+                <div class="msg">
+                  <span class="who">you&gt;</span>
+                  <div class="body">What does this project store about me?</div>
+                </div>
+                <div class="msg ai">
+                  <span class="who">ai&gt;</span>
+                  <div class="body">Nothing on the server. Your chats live in your browser (IndexedDB); Supabase only keeps a daily counter per IP address, deleted the next day.
+
+Example code: <code>localDb.chatMessages</code></div>
+                  <div class="tools">
+                    <button class="btn small" type="button" aria-label="Copy message">copy</button>
+                  </div>
+                </div>
+                <div class="msg">
+                  <span class="who">you&gt;</span>
+                  <div class="body">And the summary of long chats?</div>
+                </div>
+                <div class="msg ai">
+                  <span class="who">ai&gt;</span>
+                  <div class="body">It is folded every few messages and kept with the chat<span class="cursor" aria-hidden="true"></span></div>
+                </div>
+                <p class="status-line"><span class="spinner" aria-hidden="true"></span> Assistant is thinking…</p>
+                <p class="status-line"><span class="spinner" aria-hidden="true"></span> Summarizing conversation…</p>
+              </div>
+
+              <div class="win error flat" role="alert" style="padding-top: 1rem">
+                <p class="win-title">Error</p>
+                <p>The answer was interrupted. Please send your message again.</p>
+              </div>
+
+              <div class="prompt">
+                <span class="sigil" aria-hidden="true">&gt;</span>
+                <label for="chat-in" class="sr-only">Message</label>
+                <textarea id="chat-in" rows="1" placeholder="Ask about this project…"></textarea>
+                <button class="btn default small" type="button"><span class="key">S</span>end</button>
+              </div>
+              <p class="note">12 of 30 messages left today · <span class="hot">Wait...</span> (button while sending)</p>
+            </div>
+          </div>
+
+          <div class="win">
+            <h2 class="win-title">Previous Chat Sessions</h2>
+            <table class="panel">
+              <caption class="sr-only">Previous chat sessions</caption>
+              <thead>
+                <tr><th>Title</th><th class="num">Msgs</th><th class="num">Date</th></tr>
+              </thead>
+              <tbody>
+                <tr class="selected"><td><a href="#chat" aria-current="true">What does this project st…</a></td><td class="num">4</td><td class="num">18.12</td></tr>
+                <tr><td><a href="#chat">How is the rate limit…</a></td><td class="num">12</td><td class="num">17.12</td></tr>
+                <tr><td><a href="#chat">Explain the captioner</a></td><td class="num">6</td><td class="num">15.12</td></tr>
+              </tbody>
+            </table>
+            <p class="note" style="margin-top: 0.75rem">Empty state: No previous chats found.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SUMMARIZER ============ -->
+      <section id="summarizer" aria-labelledby="sum-h">
+        <p class="sample-label">Summarizer</p>
+        <div class="grid-3" style="grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr)">
+          <div class="win">
+            <h2 class="win-title" id="sum-h">Text Summarizer</h2>
+            <div class="stack">
+              <div class="tabs" role="tablist" aria-label="Provider">
+                <button class="tab" role="tab" aria-selected="true" type="button">OpenAI — 5 bullets</button>
+                <button class="tab" role="tab" aria-selected="false" type="button">HuggingFace — Short Summary</button>
+              </div>
+              <div class="field">
+                <label for="sum-in">Content</label>
+                <textarea id="sum-in" class="textarea" placeholder="Paste or write your content here..."></textarea>
+              </div>
+              <div class="row">
+                <button class="btn default" type="button"><span class="key">S</span>ummarize</button>
+                <button class="btn default" type="button" disabled>Summarizing... <span class="spinner" aria-hidden="true"></span></button>
+                <span class="note">8 of 20 left today</span>
+              </div>
+
+              <div class="win single flat">
+                <p class="win-title left">Summary · OpenAI</p>
+                <div class="stack">
+                  <ul style="margin: 0; padding-left: 1.2rem">
+                    <li>Visitors' chats moved from the server to the browser.</li>
+                    <li>The server keeps only a daily counter.</li>
+                    <li>Paid features pause when the database or credit runs out.</li>
+                  </ul>
+                  <div class="row">
+                    <button class="btn small" type="button"><span class="key">S</span>ave</button>
+                    <span class="ok">✓ Saved</span>
+                    <button class="btn small" type="button" aria-label="Copy summary">copy</button>
+                    <span class="badge">Viewing a saved summary</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="win">
+            <h2 class="win-title">Previous Summaries</h2>
+            <table class="panel">
+              <caption class="sr-only">Previous summaries</caption>
+              <thead>
+                <tr><th>Text</th><th>By</th><th class="num">Date</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><a href="#summarizer">Local-first storage in…</a></td><td>OpenAI</td><td class="num">18.12</td></tr>
+                <tr class="selected"><td><a href="#summarizer" aria-current="true">GDPR storage limitat…</a></td><td>HF</td><td class="num">18.12</td></tr>
+              </tbody>
+            </table>
+            <p class="note" style="margin-top: 0.75rem">Empty state: No saved summaries found.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ IMAGE CAPTION ============ -->
+      <section id="caption" aria-labelledby="cap-h">
+        <p class="sample-label">Image Caption Generator</p>
+        <div class="stack" style="gap: 1.5rem">
+          <div class="grid-3" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)">
+            <div class="drop">
+              <p>Drop an image here</p>
+              <p class="muted">or</p>
+              <button class="btn" type="button"><span class="key">C</span>hoose an image</button>
+              <p class="note">JPEG, PNG or WebP, up to 4 MB</p>
+            </div>
+            <div class="stack">
+              <div class="preview">image preview</div>
+              <div class="field">
+                <label for="style">Caption style</label>
+                <select id="style" class="select">
+                  <option>Descriptive</option>
+                  <option>Alt text</option>
+                  <option>Social post</option>
+                </select>
+                <p class="note">Applies to the OpenAI and Groq panels. Images are shrunk to 1024px, processed in memory and never stored.</p>
+              </div>
+            </div>
+          </div>
+          <div class="drop dragging"><p>Dragging state: drop to use this image</p></div>
+
+          <h2 id="cap-h" class="sr-only">Captioners</h2>
+          <div class="grid-3">
+            <article class="win">
+              <h3 class="win-title left">OpenAI</h3>
+              <div class="stack">
+                <p class="note">Server · OpenAI vision model</p>
+                <button class="btn default" type="button">Caption with <span class="key">O</span>penAI</button>
+                <p class="note">15 per day</p>
+                <p>A brown dog asleep on a green sofa next to a window.</p>
+                <p class="note">Done in 2.4 s · 14 left today</p>
+              </div>
+            </article>
+            <article class="win">
+              <h3 class="win-title left">Groq</h3>
+              <div class="stack">
+                <p class="note">Server · open-weights Qwen vision model on Groq's free plan</p>
+                <button class="btn default" type="button" disabled>Captioning… <span class="spinner" aria-hidden="true"></span></button>
+                <p class="note">5 per day</p>
+                <div class="win error flat" role="alert" style="padding-top: 1rem">
+                  <p class="win-title">Error</p>
+                  <p>Groq is busy right now. Try again in a minute, or use another panel.</p>
+                </div>
+              </div>
+            </article>
+            <article class="win">
+              <h3 class="win-title left">On your device</h3>
+              <div class="stack">
+                <p class="note">Browser · WebAssembly · nothing is uploaded</p>
+                <p class="note">This runs a small AI model entirely in your browser. Downloading it fetches about 246 MB once and your browser keeps it for next time.</p>
+                <p class="note">Downloads from huggingface.co (model <a href="https://huggingface.co/Xenova/vit-gpt2-image-captioning">Xenova/vit-gpt2-image-captioning</a>) and cdn.jsdelivr.net (the runtime).</p>
+                <button class="btn" type="button"><span class="key">D</span>ownload model (246 MB)</button>
+                <div>
+                  <progress value="42" max="100" aria-label="Model download progress"></progress>
+                  <p class="note">Downloading model… 42%</p>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div class="grid-3">
+            <article class="win flat">
+              <h3 class="win-title left">State: limit reached</h3>
+              <div class="stack">
+                <button class="btn default" type="button" disabled>Caption with OpenAI</button>
+                <p class="note hot">Daily limit reached. Try again tomorrow.</p>
+              </div>
+            </article>
+            <article class="win flat">
+              <h3 class="win-title left">State: paused / resting</h3>
+              <div class="stack">
+                <button class="btn default" type="button" disabled>Caption with Groq</button>
+                <p class="note">This part of the demo is resting right now. The in-browser captioner and your saved chats still work.</p>
+              </div>
+            </article>
+            <article class="win flat">
+              <h3 class="win-title left">State: no image</h3>
+              <div class="stack">
+                <button class="btn default" type="button" disabled>Caption on this device</button>
+                <p class="note">Choose an image first.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DIALOG, TOAST ============ -->
+      <section aria-labelledby="dlg-h">
+        <p class="sample-label">Consent dialog and toast</p>
+        <div class="dialog-demo">
+          <div class="win" role="dialog" aria-labelledby="dlg-h" aria-modal="false">
+            <h2 class="win-title" id="dlg-h">Before you continue</h2>
+            <div class="stack">
+              <p><strong>This is a demo, but it does process your data.</strong></p>
+              <p class="muted">What you type is sent to an AI provider (OpenAI, Hugging Face or Groq) and may be processed outside the EU. Chats and saved summaries are kept only in this browser.</p>
+              <p>Please don't enter sensitive or personal data.</p>
+              <p class="note">Details in the <a href="#about">Datenschutzerklärung</a>.</p>
+              <div class="row" style="justify-content: center">
+                <button class="btn default" type="button"><span class="key">A</span>gree</button>
+                <button class="btn" type="button"><span class="key">D</span>ecline</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row" style="margin-top: 1rem">
+          <span class="toast" role="status">Copied to clipboard</span>
+          <span class="badge hot">Private</span>
+          <span class="badge">Coming soon</span>
+        </div>
+      </section>
+
+      <!-- ============ LEGAL / ABOUT TEXT ============ -->
+      <section id="about" aria-labelledby="legal-h">
+        <p class="sample-label">About, Impressum, Datenschutz: long text</p>
+        <div class="win">
+          <h2 class="win-title" id="legal-h">Datenschutzerklärung</h2>
+          <div class="prose">
+            <h2>3. Data processed on this website</h2>
+            <h3>a) Rate limiting</h3>
+            <p>To keep costs manageable, a counter per IP address and day is stored for each call of the chat, summary and image caption endpoints. It is deleted at the latest with the first request on the next day.</p>
+            <ul>
+              <li><strong>OpenAI</strong> (OpenAI Ireland Ltd. / OpenAI, L.L.C., USA): for chat replies, summaries and captions</li>
+              <li><strong>Groq</strong> (Groq, Inc., USA): if you select it, for image captions</li>
+            </ul>
+            <pre>Legal basis: Art. 6 (1) (b) GDPR</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ FORM BITS ============ -->
+      <section aria-labelledby="bits-h">
+        <p class="sample-label">Controls, all states</p>
+        <div class="win">
+          <h2 class="win-title" id="bits-h">Controls</h2>
+          <div class="stack">
+            <div class="row">
+              <button class="btn default" type="button"><span class="key">D</span>efault</button>
+              <button class="btn" type="button"><span class="key">N</span>ormal</button>
+              <button class="btn" type="button" disabled>Disabled</button>
+              <button class="btn small" type="button">Small</button>
+            </div>
+            <div class="row">
+              <label class="check"><input type="checkbox" checked /><span class="box" aria-hidden="true"></span>Checked</label>
+              <label class="check"><input type="checkbox" /><span class="box" aria-hidden="true"></span>Unchecked</label>
+              <label class="check radio"><input type="radio" name="r" checked /><span class="box" aria-hidden="true"></span>Radio on</label>
+              <label class="check radio"><input type="radio" name="r" /><span class="box" aria-hidden="true"></span>Radio off</label>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label for="t1">Text input</label>
+                <input id="t1" class="input" placeholder="Placeholder" />
+              </div>
+              <div class="field">
+                <label for="s1">Select</label>
+                <select id="s1" class="select"><option>OpenAI</option><option>Groq</option></select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="row" style="justify-content: space-between">
+        <span>© 2026 AI Suite</span>
+        <nav class="row" aria-label="Legal">
+          <a href="#about">Impressum</a>
+          <a href="#about">Datenschutz</a>
+          <a href="#about" lang="en">Privacy (EN)</a>
+          <a href="#home" aria-label="GitHub repository">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+
+    <!-- Far Manager's function-key bar, used as the main navigation. Scrolls sideways on phones. -->
+    <nav class="keybar" aria-label="Main">
+      <a href="#home"><b>1</b><span>Home</span></a>
+      <a href="#chat" aria-current="page"><b>2</b><span>Chat</span></a>
+      <a href="#summarizer"><b>3</b><span>Summary</span></a>
+      <a href="#caption"><b>4</b><span>Caption</span></a>
+      <a href="#about"><b>5</b><span>About</span></a>
+      <a aria-disabled="true"><b>6</b><span>Resume</span></a>
+    </nav>
+  </body>
+</html>
