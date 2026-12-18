@@ -89,8 +89,8 @@ describe('POST /api/chat/send', () => {
     expect(events.some((e) => e.type === 'summary.completed')).toBe(false);
     const input = answerInput();
     expect(input[1]).toEqual({
-      role: 'system',
-      content: 'Summary of the earlier conversation:\nold summary',
+      role: 'user',
+      content: 'Summary of our earlier conversation, for context only:\nold summary',
     });
     expect(input.slice(2).map((m: Turn) => m.content)).toEqual(turns(10).map((m) => m.content));
   });
@@ -155,5 +155,28 @@ describe('POST /api/chat/send', () => {
     expect(res.status).toBe(503);
     expect((await res.json()).reason).toBe('unavailable');
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it('passes a client-sent summary as conversation context, not as a system instruction', async () => {
+    const res = await POST(postRequest({ summary: 'old summary', messages: turns(3) }));
+    await res.text();
+
+    const input = answerInput();
+    expect(input.filter((m: { role: string }) => m.role === 'system')).toHaveLength(1);
+    expect(input[1].role).toBe('user');
+    expect(input[1].content).toContain('old summary');
+  });
+
+  it('never logs message content when the answer itself fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    create.mockRejectedValue(new Error('upstream echoed: SECRET-TEXT'));
+
+    const res = await POST(
+      postRequest({ summary: null, messages: [{ role: 'user', content: 'SECRET-TEXT' }] })
+    );
+    await res.text().catch(() => {});
+
+    expect(error).toHaveBeenCalled();
+    expect(JSON.stringify(error.mock.calls)).not.toContain('SECRET-TEXT');
   });
 });

@@ -52,7 +52,13 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
   // null until checked; false when the browser refuses IndexedDB, in which
   // case the chat still works but nothing is saved.
   const [storageAvailable, setStorageAvailable] = useState<boolean | null>(null);
+  // A write failed mid-session (quota, a dropped connection). Kept apart from
+  // storageAvailable so the messages on screen are not reloaded away.
+  const [storageWriteFailed, setStorageWriteFailed] = useState(false);
   const saving = !isPrivate && storageAvailable === true;
+  // Until the storage check is done, sending is off: the history load that
+  // follows the check would otherwise replace a conversation already started.
+  const ready = storageAvailable !== null;
   // The rolling summary for conversations that are not saved (private mode,
   // or no storage). Saved chats keep theirs in the browser database.
   const unsavedSummary = useRef<{ summary: string | null; summarizedCount: number }>({
@@ -109,24 +115,38 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
     setLoading(true);
     setError(null);
 
-    // Checked again here, not read from state: a message sent before the
-    // first check finished must still be saved.
-    const save = !isPrivate && (await isLocalDbAvailable());
+    // Sending waits for the storage check (the input is disabled until then),
+    // so this is always known here.
+    let save = saving;
 
     // Saved chats write the question first, so it survives a failed answer.
+    // If the browser refuses the write, this message goes out unsaved.
     let context;
     if (save) {
-      await addChatMessage(sessionId, userMessage);
-      context = await getChatContext(sessionId);
-    } else {
+      try {
+        await addChatMessage(sessionId, userMessage);
+        context = await getChatContext(sessionId);
+      } catch {
+        save = false;
+        setStorageWriteFailed(true);
+      }
+    }
+    if (!context) {
       const { summary, summarizedCount } = unsavedSummary.current;
       context = buildChatContext(history, summary, summarizedCount);
     }
 
-    const res = await fetch('/api/chat/send', {
-      method: 'POST',
-      body: JSON.stringify({ summary: context.summary, messages: context.messages }),
-    });
+    let res: Response;
+    try {
+      res = await fetch('/api/chat/send', {
+        method: 'POST',
+        body: JSON.stringify({ summary: context.summary, messages: context.messages }),
+      });
+    } catch {
+      setError('Failed to send message.');
+      setLoading(false);
+      return;
+    }
 
     if (!res.ok || !res.body) {
       const data = await res.json().catch(() => null);
@@ -184,7 +204,11 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
             case 'response.completed':
               // Only a complete answer is saved; a broken stream saves nothing.
               // Saved before streaming ends, so a reload right after keeps it.
-              if (save) await addChatMessage(sessionId, { role: 'assistant', content: fullText });
+              if (save) {
+                await addChatMessage(sessionId, { role: 'assistant', content: fullText }).catch(
+                  () => setStorageWriteFailed(true)
+                );
+              }
               setIsStreaming(false);
               break;
 
@@ -197,8 +221,11 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
               if (typeof event.summary === 'string' && typeof event.covered === 'number') {
                 // `covered` counts the sent messages; the stored count is absolute.
                 const summarizedCount = context.firstIndex + event.covered;
-                if (save) await applySummary(sessionId, event.summary, summarizedCount);
-                else unsavedSummary.current = { summary: event.summary, summarizedCount };
+                if (save) {
+                  await applySummary(sessionId, event.summary, summarizedCount).catch(() =>
+                    setStorageWriteFailed(true)
+                  );
+                } else unsavedSummary.current = { summary: event.summary, summarizedCount };
               }
               break;
           }
@@ -243,9 +270,12 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
         <div className="flex items-center gap-4">
           {/* Switch stays rightmost so it doesn't shift when the button label changes width */}
           <button
-            onClick={() =>
-              isPrivate ? setMessages([]) : router.push('/chatbot/' + crypto.randomUUID())
-            }
+            onClick={() => {
+              if (!isPrivate) return router.push('/chatbot/' + crypto.randomUUID());
+              setMessages([]);
+              // The summary belongs to the cleared conversation.
+              unsavedSummary.current = { summary: null, summarizedCount: 0 };
+            }}
             className="flex items-center gap-1.5 border border-border text-foreground px-4 py-2 rounded uppercase text-sm tracking-wide hover:bg-muted transition"
           >
             {isPrivate ? (
@@ -335,7 +365,7 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
               </p>
             </div>
           )}
-          {!isPrivate && storageAvailable === false && (
+          {!isPrivate && (storageAvailable === false || storageWriteFailed) && (
             <p role="note" className="text-sm text-muted-foreground text-center">
               History can&apos;t be saved in this browser.
             </p>
@@ -431,13 +461,13 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
             className="flex-1 border border-border rounded px-3 py-2 text-sm bg-background text-foreground placeholder:text-muted-foreground"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && !loading && handleSend()}
+            onKeyDown={(e) => e.key === 'Enter' && !loading && ready && handleSend()}
             placeholder={isPrivate ? 'Message privately…' : 'Type your message...'}
-            disabled={loading}
+            disabled={loading || !ready}
           />
           <button
             onClick={handleSend}
-            disabled={loading}
+            disabled={loading || !ready}
             className="bg-primary text-primary-foreground px-4 py-2 text-sm uppercase rounded-md hover:opacity-90 transition"
           >
             {loading ? 'Wait...' : 'Send'}

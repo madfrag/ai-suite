@@ -38,6 +38,10 @@ const answer = [
 ];
 
 async function send(text: string) {
+  // The input stays disabled until the page knows whether it can save.
+  await waitFor(() =>
+    expect(screen.getByLabelText('Message', { selector: 'input' })).not.toBeDisabled()
+  );
   fireEvent.change(screen.getByLabelText('Message', { selector: 'input' }), {
     target: { value: text },
   });
@@ -59,6 +63,14 @@ afterEach(() => {
 });
 
 describe('ChatUI with the browser database', () => {
+  it('keeps the input disabled until it knows whether it can save', async () => {
+    render(<ChatUI dailyLimit={30} />);
+    expect(screen.getByLabelText('Message', { selector: 'input' })).toBeDisabled();
+    await waitFor(() =>
+      expect(screen.getByLabelText('Message', { selector: 'input' })).not.toBeDisabled()
+    );
+  });
+
   it('saves the user message before sending', async () => {
     let storedWhenSent: unknown[] = [];
     fetchMock.mockImplementation(async () => {
@@ -155,5 +167,57 @@ describe('ChatUI with the browser database', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(SERVICE_UNAVAILABLE_MESSAGE);
     expect(screen.getByText('earlier question')).toBeInTheDocument();
+  });
+
+  it('Clear chat in private mode also forgets the summary', async () => {
+    const many = Array.from({ length: 11 }, (_, i) => `q${i}`);
+    render(<ChatUI dailyLimit={30} />);
+    fireEvent.click(screen.getByRole('switch', { name: 'Private mode' }));
+
+    // Build a private conversation, the last reply carrying a refreshed summary.
+    for (const [i, q] of many.entries()) {
+      const events =
+        i === many.length - 1
+          ? [{ type: 'summary.completed', summary: 'old private summary', covered: 6 }, ...answer]
+          : answer;
+      fetchMock.mockResolvedValueOnce(streamResponse(events));
+      await send(q);
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(i + 1));
+      await waitFor(() =>
+        expect(screen.getAllByRole('button', { name: 'Copy message' })).toHaveLength(2 * (i + 1))
+      );
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear chat' }));
+    fetchMock.mockResolvedValueOnce(streamResponse(answer));
+    await send('hi');
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(many.length + 1));
+    expect(JSON.parse(fetchMock.mock.calls.at(-1)![1].body)).toEqual({
+      summary: null,
+      messages: [{ role: 'user', content: 'hi' }],
+    });
+  });
+
+  it('a storage failure before sending still sends, unsaved, and frees the input', async () => {
+    vi.spyOn(localDb.chatMessages, 'add').mockRejectedValue(new Error('QuotaExceededError'));
+    fetchMock.mockResolvedValue(streamResponse(answer));
+    render(<ChatUI dailyLimit={30} />);
+
+    await send('Hi');
+
+    expect(await screen.findByText('Hello there')).toBeInTheDocument();
+    expect(screen.getByLabelText('Message', { selector: 'input' })).not.toBeDisabled();
+    expect(screen.getByText("History can't be saved in this browser.")).toBeInTheDocument();
+  });
+
+  it('a network failure shows an error and frees the input', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+    render(<ChatUI dailyLimit={30} />);
+
+    await send('Hi');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Failed to send message.');
+    expect(screen.getByLabelText('Message', { selector: 'input' })).not.toBeDisabled();
   });
 });

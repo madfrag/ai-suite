@@ -69,27 +69,35 @@ export async function POST(req: Request) {
         }
       }
 
-      const response = await openai.responses.create({
-        model: OPENAI_CHAT_MODEL,
-        input: [
-          { role: 'system', content: SYSTEM_PROMPT ?? '' },
-          ...(summary
-            ? [
-                {
-                  role: 'system' as const,
-                  content: `Summary of the earlier conversation:\n${summary}`,
-                },
-              ]
-            : []),
-          ...contextMessages.map((m) => ({ role: m.role, content: m.content })),
-        ],
-        stream: true,
-      });
+      try {
+        const response = await openai.responses.create({
+          model: OPENAI_CHAT_MODEL,
+          input: [
+            { role: 'system', content: SYSTEM_PROMPT ?? '' },
+            // Not a system message: the browser supplies the summary, so it must
+            // not carry system-level weight over the prompt above.
+            ...(summary
+              ? [
+                  {
+                    role: 'user' as const,
+                    content: `Summary of our earlier conversation, for context only:\n${summary}`,
+                  },
+                ]
+              : []),
+            ...contextMessages.map((m) => ({ role: m.role, content: m.content })),
+          ],
+          stream: true,
+        });
 
-      // Forward every raw event; the browser saves the answer on completion.
-      for await (const event of response) send(controller, event);
+        // Forward every raw event; the browser saves the answer on completion.
+        for await (const event of response) send(controller, event);
 
-      controller.close();
+        controller.close();
+      } catch (err) {
+        // Only the error's name: an upstream message can echo the visitor's text.
+        console.error('Chat answer failed:', err instanceof Error ? err.name : 'unknown error');
+        controller.error(err);
+      }
     },
   });
 
