@@ -7,7 +7,13 @@ import { CHAT_DAILY_LIMIT, OPENAI_CHAT_MODEL, SYSTEM_PROMPT } from '@/lib/consts
 import { RECENT_WINDOW, shouldRefreshSummary } from '@/lib/chatbot/summarize';
 import { parseChatMessages, parseSummary } from '@/lib/chatbot/payload';
 import type { ChatTurn } from '@/lib/chatbot/context';
-import { checkRateLimit, getClientIp, unavailableResponse } from '@/lib/rate-limit';
+import {
+  SERVICE_UNAVAILABLE_MESSAGE,
+  checkRateLimit,
+  getClientIp,
+  unavailableResponse,
+} from '@/lib/rate-limit';
+import { isOutOfCredit } from '@/lib/provider-errors';
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
 
@@ -96,6 +102,12 @@ export async function POST(req: Request) {
       } catch (err) {
         // Only the error's name: an upstream message can echo the visitor's text.
         console.error('Chat answer failed:', err instanceof Error ? err.name : 'unknown error');
+        if (isOutOfCredit(err)) {
+          // The stream has already started, so the 503 travels as an event.
+          send(controller, { type: 'service.unavailable', error: SERVICE_UNAVAILABLE_MESSAGE });
+          controller.close();
+          return;
+        }
         controller.error(err);
       }
     },

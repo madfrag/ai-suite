@@ -60,3 +60,15 @@ describe('LocalCaptionPanel accessibility', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/model ready/i);
   });
 });
+
+describe('LocalCaptionPanel download source', () => {
+  it('says where the model downloads from before the visitor presses Download', () => {
+    renderPanel();
+
+    expect(screen.getByRole('link', { name: 'Xenova/vit-gpt2-image-captioning' })).toHaveAttribute(
+      'href',
+      'https://huggingface.co/Xenova/vit-gpt2-image-captioning'
+    );
+    expect(screen.getByText(/cdn\.jsdelivr\.net/)).toBeInTheDocument();
+  });
+});

@@ -220,4 +220,14 @@ describe('POST /api/caption', () => {
     expect((await res.json()).reason).toBe('unavailable');
     expect(providers.huggingface).not.toHaveBeenCalled();
   });
+
+  it('answers 503 with reason "unavailable" when OpenAI is out of credit', async () => {
+    providers.openai.mockRejectedValueOnce(
+      Object.assign(new Error('no credit'), { status: 429, code: 'insufficient_quota' })
+    );
+    const res = await POST(postRequest({ provider: 'openai', image: jpeg() }));
+
+    expect(res.status).toBe(503);
+    expect((await res.json()).reason).toBe('unavailable');
+  });
 });

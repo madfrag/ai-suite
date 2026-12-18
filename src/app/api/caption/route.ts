@@ -14,6 +14,7 @@ import {
   captionWithOpenAI,
 } from '@/lib/caption/providers.server';
 import { checkRateLimit, getClientIp, unavailableResponse } from '@/lib/rate-limit';
+import { isOutOfCredit } from '@/lib/provider-errors';
 
 const PROVIDER_LABEL = { openai: 'OpenAI', huggingface: 'Hugging Face' } as const;
 
@@ -94,6 +95,7 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error('Caption error:', err);
 
+    if (isOutOfCredit(err)) return unavailableResponse({ remaining, limit });
     if (err instanceof UpstreamRateLimitError) return fail(429, err.message, { remaining, limit });
     if (err instanceof UpstreamUnavailableError)
       return fail(503, err.message, { remaining, limit });

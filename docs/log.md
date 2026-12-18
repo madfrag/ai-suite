@@ -129,3 +129,11 @@ Owner's words (feedback, open): "Btw it would be nice to add an url from which w
 
 - Cause, found by tiny calls with the local keys (assumed to be the same accounts as Vercel): OpenAI answers `insufficient_quota` / `credit_balance_exhausted`, which breaks chat and the OpenAI captioner; the Hugging Face router answers 402 "Purchase pre-paid credits", which the captioner maps to 503. The rate limiter and database work. Billing, not code.
 - Finding: an empty OpenAI balance reaches the visitor as a generic failure (502 on captions, a broken stream in chat), not as the friendly "resting" message the owner asked for when paid features are off. Proposed: treat a provider's out-of-credit answer (OpenAI `insufficient_quota`, Hugging Face 402) like the database being down. Waiting for the owner's yes.
+
+## 2026-12-18: Go for items 14 and 15; free Hugging Face option
+
+Owner's words: "yes. I will add credits to openai. But for the hugging face the idea was to use smth free, san we find a free usage model? even with a free cap"
+
+- Decided: build item 14 (out-of-credit shows the friendly message) and item 15 (show the download source before Download model), then push.
+- Open question (owner's): a free captioning model for the second server panel, even with a free cap.
+- Done (items 14 and 15): a provider's out-of-credit answer (OpenAI `insufficient_quota`, Hugging Face 402) now gives the same resting message as a paused database, in chat (as a stream event), captions and summaries; one rule, `isOutOfCredit`. The in-browser panel names its download sources (the model on huggingface.co, linked, and the runtime on cdn.jsdelivr.net) before the visitor presses Download.

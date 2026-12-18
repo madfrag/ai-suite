@@ -6,6 +6,7 @@ import {
   SUMMARIZE_HUGGINGFACE_DAILY_LIMIT,
 } from '@/lib/consts';
 import { checkRateLimit, getClientIp, unavailableResponse } from '@/lib/rate-limit';
+import { isOutOfCredit } from '@/lib/provider-errors';
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
 
@@ -53,6 +54,8 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error('Summarize error:', err);
 
+    if (isOutOfCredit(err)) return unavailableResponse();
+
     if (err instanceof UpstreamRateLimitError) {
       return NextResponse.json({ error: err.message }, { status: 429 });
     }
@@ -86,6 +89,10 @@ async function summarizeWithHuggingFace(text: string) {
       body: JSON.stringify({ inputs: text.slice(0, HUGGINGFACE_MAX_INPUT_CHARS) }),
     }
   );
+
+  if (res.status === 402) {
+    throw Object.assign(new Error('Hugging Face asks for payment.'), { status: 402 });
+  }
 
   if (res.status === 429) {
     throw new UpstreamRateLimitError(

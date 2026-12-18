@@ -136,6 +136,17 @@ describe('ChatUI with the browser database', () => {
     });
   });
 
+  it('shows the resting message when the server says the chat is unavailable', async () => {
+    fetchMock.mockResolvedValue(
+      streamResponse([{ type: 'service.unavailable', error: SERVICE_UNAVAILABLE_MESSAGE }])
+    );
+    render(<ChatUI dailyLimit={30} />);
+
+    await send('Hi');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(SERVICE_UNAVAILABLE_MESSAGE);
+  });
+
   it('saves no partial answer when the stream breaks', async () => {
     fetchMock.mockResolvedValue(streamResponse(answer, { breakAfter: 1 }));
     render(<ChatUI dailyLimit={30} />);

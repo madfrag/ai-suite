@@ -18,6 +18,7 @@ vi.mock('openai', () => ({
 }));
 
 import { POST } from './route';
+import { SERVICE_UNAVAILABLE_MESSAGE } from '@/lib/rate-limit-messages';
 
 type Turn = { role: 'user' | 'assistant'; content: string };
 
@@ -178,5 +179,17 @@ describe('POST /api/chat/send', () => {
 
     expect(error).toHaveBeenCalled();
     expect(JSON.stringify(error.mock.calls)).not.toContain('SECRET-TEXT');
+  });
+
+  it('tells the visitor the chat is resting when OpenAI is out of credit', async () => {
+    create.mockRejectedValue(
+      Object.assign(new Error('no credit'), { status: 429, code: 'insufficient_quota' })
+    );
+    const res = await POST(postRequest({ summary: null, messages: turns(1) }));
+
+    expect(await readEvents(res)).toContainEqual({
+      type: 'service.unavailable',
+      error: SERVICE_UNAVAILABLE_MESSAGE,
+    });
   });
 });

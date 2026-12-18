@@ -113,4 +113,25 @@ describe('POST /api/summarize', () => {
     expect((await res.json()).reason).toBe('unavailable');
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it('answers 503 with reason "unavailable" when OpenAI is out of credit', async () => {
+    create.mockRejectedValueOnce(
+      Object.assign(new Error('no credit'), { status: 429, code: 'insufficient_quota' })
+    );
+    const res = await POST(postRequest({ text: 'hello world', provider: 'openai' }));
+
+    expect(res.status).toBe(503);
+    expect((await res.json()).reason).toBe('unavailable');
+  });
+
+  it('answers 503 with reason "unavailable" when Hugging Face asks for payment', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: false, status: 402, json: async () => ({}) })
+    );
+    const res = await POST(postRequest({ text: 'hello world', provider: 'huggingface' }));
+
+    expect(res.status).toBe(503);
+    expect((await res.json()).reason).toBe('unavailable');
+  });
 });

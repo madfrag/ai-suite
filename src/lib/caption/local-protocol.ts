@@ -1,4 +1,7 @@
 export const LOCAL_MODEL_ID = 'Xenova/vit-gpt2-image-captioning';
+export const LOCAL_MODEL_PAGE_URL = `https://huggingface.co/${LOCAL_MODEL_ID}`;
+// Transformers.js loads its WebAssembly runtime from here by default.
+export const LOCAL_RUNTIME_HOST = 'cdn.jsdelivr.net';
 // Quantized: 87.5 MB encoder + 158.6 MB merged decoder, plus small config files.
 export const LOCAL_MODEL_SIZE_MB = 246;
 export const LOCAL_MODEL_BYTES = LOCAL_MODEL_SIZE_MB * 1_000_000;

@@ -217,6 +217,12 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
               }
               break;
 
+            case 'service.unavailable':
+              setError(typeof event.error === 'string' ? event.error : 'Failed to send message.');
+              setIsSummarizing(false);
+              setIsReasoning(false);
+              break;
+
             case 'summary.started':
               setIsSummarizing(true);
               break;
