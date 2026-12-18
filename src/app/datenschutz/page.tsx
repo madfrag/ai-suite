@@ -86,8 +86,9 @@ export default function DatenschutzPage() {
                   Um Missbrauch der KI-Funktionen zu verhindern und Kosten zu begrenzen, wird bei
                   jedem Aufruf der Chat-, Zusammenfassungs- und Bildbeschreibungs-Endpunkte ein
                   Zähler gespeichert: Ihre IP-Adresse, der aufgerufene Endpunkt und das Datum. Der
-                  Zähler liegt in einer Supabase-Datenbank mit Serverstandort EU (Irland), wird
-                  tagesbezogen geführt und nicht mit einem Nutzerkonto verknüpft. Inhalte (Ihre
+                  Zähler liegt in einer Supabase-Datenbank mit Serverstandort EU (Irland), wird nur
+                  für den laufenden Tag benötigt und spätestens beim ersten Aufruf am Folgetag
+                  gelöscht; er wird nicht mit einem Nutzerkonto verknüpft. Inhalte (Ihre
                   Nachrichten, Texte oder Bilder) werden dort nicht gespeichert. Ist die Datenbank
                   nicht erreichbar, sind die kostenpflichtigen Funktionen vorübergehend
                   abgeschaltet. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse
@@ -107,28 +108,39 @@ export default function DatenschutzPage() {
 
               <div>
                 <h3 className="font-semibold text-foreground">
-                  c) Chat-Nachrichten und Textzusammenfassungen
+                  c) Chat-Nachrichten, Textzusammenfassungen und Bildbeschreibungen
                 </h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Wenn Sie den Chatbot oder den Text-Summarizer nutzen, wird der von Ihnen
-                  eingegebene Text zur Erzeugung der Antwort bzw. Zusammenfassung an einen der
+                  Wenn Sie den Chatbot, den Text-Summarizer oder die Bildbeschreibung auf dem Server
+                  nutzen, wird der von Ihnen eingegebene Text bzw. das von Ihnen gewählte Bild zur
+                  Erzeugung der Antwort, Zusammenfassung oder Bildbeschreibung an einen der
                   folgenden KI-Anbieter übermittelt:
                 </p>
                 <ul className="list-disc pl-6 text-muted-foreground leading-relaxed space-y-1 mt-2">
                   <li>
                     <span className="text-foreground">OpenAI</span> (OpenAI Ireland Ltd. / OpenAI,
-                    L.L.C., USA) — für Chat-Antworten und optional für Zusammenfassungen
+                    L.L.C., USA) — für Chat-Antworten und, wenn Sie es auswählen, für
+                    Zusammenfassungen und Bildbeschreibungen
                   </li>
                   <li>
-                    <span className="text-foreground">Hugging Face</span> (Hugging Face, Inc.) —
-                    optional für Zusammenfassungen, sofern Sie diesen Anbieter auswählen
+                    <span className="text-foreground">Hugging Face</span> (Hugging Face, Inc., USA)
+                    — wenn Sie es auswählen, für Zusammenfassungen und Bildbeschreibungen. Für
+                    Bildbeschreibungen leitet Hugging Face die Anfrage an einen seiner
+                    Partner-Anbieter für Modellberechnungen weiter, der das Bild dafür ebenfalls
+                    erhält.
                   </li>
                 </ul>
+                <p className="text-muted-foreground leading-relaxed mt-2">
+                  Bilder werden vor dem Hochladen in Ihrem Browser auf höchstens 1024 Pixel
+                  verkleinert. Diese Website verarbeitet sie nur im Arbeitsspeicher, um sie an den
+                  Anbieter weiterzugeben, und speichert sie nicht.
+                </p>
                 <p className="text-muted-foreground leading-relaxed mt-2">
                   Die Übermittlung an diese Anbieter kann eine Verarbeitung außerhalb der EU
                   (insbesondere USA) beinhalten. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO
                   (Erbringung der von Ihnen angefragten Funktion). Bitte geben Sie keine sensiblen
-                  oder identifizierenden Daten in den Chat oder die Zusammenfassungs-Eingabe ein.
+                  oder identifizierenden Daten in den Chat oder die Zusammenfassungs-Eingabe ein und
+                  laden Sie keine Bilder hoch, auf denen Personen erkennbar sind.
                 </p>
               </div>
 
@@ -167,16 +179,33 @@ export default function DatenschutzPage() {
               <div>
                 <h3 className="font-semibold text-foreground">f) Hinweis- und Zustimmungsdialog</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Vor der ersten Nutzung des Chatbots oder des Text-Summarizers werden Sie über die
-                  Verarbeitung (Übermittlung an KI-Anbieter, Speicherung in Ihrem Browser)
-                  informiert und um Ihre Zustimmung gebeten. Ihre Entscheidung wird mit
-                  Versionsnummer und Zeitpunkt im lokalen Speicher (localStorage) Ihres Browsers
-                  abgelegt, nicht auf dem Server. Lehnen Sie ab, werden Sie zur Startseite geleitet
-                  und es wird nichts gespeichert. Sie können die Zustimmung jederzeit widerrufen,
-                  indem Sie die Website-Daten Ihres Browsers löschen; bei einer Änderung dieser
-                  Erklärung wird die Zustimmung erneut abgefragt. Rechtsgrundlage: Art. 6 Abs. 1
-                  lit. a DSGVO sowie, für die Übermittlung in Drittländer, Art. 49 Abs. 1 lit. a
-                  DSGVO.
+                  Vor der ersten Nutzung des Chatbots, des Text-Summarizers oder der
+                  Bildbeschreibung werden Sie über die Verarbeitung (Übermittlung an KI-Anbieter,
+                  Speicherung in Ihrem Browser) informiert und um Ihre Zustimmung gebeten. Ihre
+                  Entscheidung wird mit Versionsnummer und Zeitpunkt im lokalen Speicher
+                  (localStorage) Ihres Browsers abgelegt, nicht auf dem Server. Lehnen Sie ab,
+                  werden Sie zur Startseite geleitet und es wird nichts gespeichert. Sie können die
+                  Zustimmung jederzeit widerrufen, indem Sie die Website-Daten Ihres Browsers
+                  löschen; bei einer Änderung dieser Erklärung wird die Zustimmung erneut abgefragt.
+                  Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO sowie, für die Übermittlung in
+                  Drittländer, Art. 49 Abs. 1 lit. a DSGVO.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="font-semibold text-foreground">
+                  g) Bildbeschreibung im Browser (lokales Modell)
+                </h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  Die Bildbeschreibung bietet zusätzlich ein Modell an, das vollständig in Ihrem
+                  Browser läuft; das Bild verlässt dabei Ihr Gerät nicht. Erst wenn Sie auf „Modell
+                  herunterladen“ klicken, lädt Ihr Browser die Modelldateien (etwa 246 MB) von
+                  Hugging Face (huggingface.co, Hugging Face, Inc., USA) und die dafür nötige
+                  Laufzeitbibliothek vom Content-Delivery-Netzwerk jsDelivr (cdn.jsdelivr.net).
+                  Dabei werden Ihre IP-Adresse und übliche Verbindungsdaten an diese Anbieter
+                  übermittelt. Die Dateien werden im Speicher Ihres Browsers zwischengespeichert,
+                  bis Sie die Website-Daten löschen. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO
+                  (Erbringung der von Ihnen angefragten Funktion).
                 </p>
               </div>
             </div>
@@ -185,7 +214,8 @@ export default function DatenschutzPage() {
           <section className="space-y-2 border-t border-border pt-8">
             <h2 className="text-xl font-bold uppercase tracking-wide">5. Speicherdauer</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Die Ratenbegrenzungs-Daten (IP-Adresse) werden tagesbezogen geführt. Chatnachrichten,
+              Die Ratenbegrenzungs-Daten (IP-Adresse) werden nur für den laufenden Tag gespeichert
+              und spätestens beim ersten Aufruf am Folgetag gelöscht. Chatnachrichten,
               Sitzungszusammenfassungen und gespeicherte Text-Zusammenfassungen liegen nur in Ihrem
               Browser, bis Sie sie dort löschen (Website-Daten löschen); von den gespeicherten
               Text-Zusammenfassungen behält der Browser höchstens die 50 neuesten.
@@ -300,11 +330,12 @@ export default function DatenschutzPage() {
                   To prevent abuse of the AI features and limit costs, each call to the chat,
                   summarization and image-caption endpoints stores a counter: your IP address, the
                   endpoint called and the date. The counter is kept in a Supabase database hosted in
-                  the EU (Ireland), on a per-day basis, and is not linked to a user account. No
-                  content (your messages, texts or images) is stored there. If the database cannot
-                  be reached, the paid features are switched off for the time being. Legal basis:
-                  Art. 6 (1) (f) GDPR (legitimate interest in preventing abuse and in predictable
-                  operating costs).
+                  the EU (Ireland), is needed only for the current day and is deleted at the latest
+                  with the first request on the following day; it is not linked to a user account.
+                  No content (your messages, texts or images) is stored there. If the database
+                  cannot be reached, the paid features are switched off for the time being. Legal
+                  basis: Art. 6 (1) (f) GDPR (legitimate interest in preventing abuse and in
+                  predictable operating costs).
                 </p>
               </div>
 
@@ -320,27 +351,36 @@ export default function DatenschutzPage() {
 
               <div>
                 <h4 className="font-semibold text-foreground">
-                  c) Chat messages and text summaries
+                  c) Chat messages, text summaries and image captions
                 </h4>
                 <p className="text-muted-foreground leading-relaxed">
-                  When you use the chatbot or the text summarizer, the text you enter is transmitted
-                  to one of the following AI providers to generate the reply or summary:
+                  When you use the chatbot, the text summarizer or server-side image captioning, the
+                  text you enter or the image you choose is transmitted to one of the following AI
+                  providers to generate the reply, summary or caption:
                 </p>
                 <ul className="list-disc pl-6 text-muted-foreground leading-relaxed space-y-1 mt-2">
                   <li>
                     <span className="text-foreground">OpenAI</span> (OpenAI Ireland Ltd. / OpenAI,
-                    L.L.C., USA) — for chat replies and, optionally, for summaries
+                    L.L.C., USA) — for chat replies and, if you select it, for summaries and image
+                    captions
                   </li>
                   <li>
-                    <span className="text-foreground">Hugging Face</span> (Hugging Face, Inc.) —
-                    optionally for summaries, if you select this provider
+                    <span className="text-foreground">Hugging Face</span> (Hugging Face, Inc., USA)
+                    — if you select it, for summaries and image captions. For image captions,
+                    Hugging Face forwards the request to one of its inference partner providers,
+                    which also receives the image for that purpose.
                   </li>
                 </ul>
+                <p className="text-muted-foreground leading-relaxed mt-2">
+                  Images are shrunk in your browser to at most 1024 pixels before upload. This
+                  website processes them only in memory to pass them on to the provider and does not
+                  store them.
+                </p>
                 <p className="text-muted-foreground leading-relaxed mt-2">
                   Transmission to these providers may involve processing outside the EU (in
                   particular the USA). Legal basis: Art. 6 (1) (b) GDPR (providing the function you
                   requested). Please do not enter sensitive or identifying data into the chat or the
-                  summarizer input.
+                  summarizer input, and do not upload images in which people can be recognised.
                 </p>
               </div>
 
@@ -377,14 +417,31 @@ export default function DatenschutzPage() {
               <div>
                 <h4 className="font-semibold text-foreground">f) Notice and consent dialog</h4>
                 <p className="text-muted-foreground leading-relaxed">
-                  Before you first use the chatbot or the text summarizer, you are informed about
-                  the processing (transmission to AI providers, storage in your browser) and asked
-                  for your consent. Your decision is stored, together with a version number and
-                  timestamp, in your browser&apos;s local storage (localStorage), not on the server.
-                  If you decline, you are redirected to the home page and nothing is stored. You can
-                  withdraw your consent at any time by clearing your browser&apos;s site data; if
-                  this policy changes, your consent will be requested again. Legal basis: Art. 6 (1)
-                  (a) GDPR and, for transfers to third countries, Art. 49 (1) (a) GDPR.
+                  Before you first use the chatbot, the text summarizer or image captioning, you are
+                  informed about the processing (transmission to AI providers, storage in your
+                  browser) and asked for your consent. Your decision is stored, together with a
+                  version number and timestamp, in your browser&apos;s local storage (localStorage),
+                  not on the server. If you decline, you are redirected to the home page and nothing
+                  is stored. You can withdraw your consent at any time by clearing your
+                  browser&apos;s site data; if this policy changes, your consent will be requested
+                  again. Legal basis: Art. 6 (1) (a) GDPR and, for transfers to third countries,
+                  Art. 49 (1) (a) GDPR.
+                </p>
+              </div>
+
+              <div>
+                <h4 className="font-semibold text-foreground">
+                  g) Image captioning in your browser (local model)
+                </h4>
+                <p className="text-muted-foreground leading-relaxed">
+                  Image captioning also offers a model that runs entirely in your browser; the image
+                  does not leave your device. Only when you click &quot;Download model&quot; does
+                  your browser download the model files (about 246 MB) from Hugging Face
+                  (huggingface.co, Hugging Face, Inc., USA) and the runtime library they need from
+                  the content delivery network jsDelivr (cdn.jsdelivr.net). Your IP address and
+                  usual connection data are transmitted to these providers in the process. The files
+                  are cached in your browser&apos;s storage until you clear the site data. Legal
+                  basis: Art. 6 (1) (b) GDPR (providing the function you requested).
                 </p>
               </div>
             </div>
@@ -393,10 +450,11 @@ export default function DatenschutzPage() {
           <section className="space-y-2 border-t border-border pt-8">
             <h3 className="text-xl font-bold uppercase tracking-wide">5. Retention period</h3>
             <p className="text-muted-foreground leading-relaxed">
-              Rate-limiting data (IP address) is kept on a per-day basis. Chat messages, session
-              summaries and saved text summaries stay only in your browser until you delete them
-              there (by clearing site data); of the saved text summaries, the browser keeps at most
-              the 50 newest.
+              Rate-limiting data (IP address) is kept only for the current day and deleted at the
+              latest with the first request on the following day. Chat messages, session summaries
+              and saved text summaries stay only in your browser until you delete them there (by
+              clearing site data); of the saved text summaries, the browser keeps at most the 50
+              newest.
             </p>
           </section>
 

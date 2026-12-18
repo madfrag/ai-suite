@@ -83,3 +83,15 @@ Commits `9d34095`..`4e27470`, following `docs/superpowers/plans/2026-12-18-local
 ## 2026-12-18: Final review of the local-data build
 
 A fresh reviewer read the whole change (`b4340cf`..`df69865`). Fixed in `33ba5d0`, each with a test that failed first: private-mode Clear chat kept the old summary, so every later send failed with 400 and used up quota (critical); a storage or network failure left the input stuck; a history load right after the page opened could replace a conversation already started; the browser-supplied summary was sent as a system message, so a visitor could override the system prompt with it; a failed answer could log upstream text echoing the visitor's message; the chatbot's own prompt still said chats live in Supabase. Open for the owner: rate-limit rows are never deleted although the policy says per day (scope item 11). Deferred minors: scope item 12.
+
+## 2026-12-18: Owner's answers after the final review
+
+Owner's words:
+
+> 11: what about gdpr? do we have to store it longer than 1 day? if no - yes, delete older than a day; 9 - let's add to the docker disk cap, let's say + 20gb; 10, nono - it is yours. I will check. use a proper skills; 1 yes; "The assistant's answer is saved before streaming is marked done, so a quick reload can't lose it." - oh this is an anti-pattern actually, no?
+
+- 11: delete rate-limit rows older than the current day, unless the GDPR requires keeping them longer (it does not; see the reply).
+- 9: raise Docker's disk cap by 20 GB, then check the migration locally.
+- 10: Claude writes the captioner's privacy text; the owner checks it.
+- 1: yes.
+- Open question from the owner: is saving the answer before marking streaming done an anti-pattern?
