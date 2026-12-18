@@ -22,10 +22,6 @@
 - Commit on `main`. Never stage `.agents/` or `skills-lock.json` (the owner's files).
 - Checks that must pass before the last task closes: `npm run lint -- --max-warnings=0`, `npm run type-check`, `npm test`, `npm run test:e2e`, and prettier on changed files.
 
-## Open question for the owner (not in any task)
-
-The Hugging Face path of `/api/summarize` has no rate limit today, so it never calls `checkRateLimit` and cannot turn off when Supabase is down. It also means that path has no cap on what it can spend. Giving it a limit is a new behaviour, so it is left for the owner to decide (see `docs/scope.md`).
-
 ## Review Focus
 
 1. **A chat longer than 20 uncovered messages** (for example after several failed summary refreshes): the browser sends only the last 20, so the `covered` count the server returns refers to the sent slice, not to the session. Expected: `summarizedCount` becomes `firstIndex + covered`, never just `+ covered`. Pinned in Task 2 (`applySummary` test) and Task 4.
@@ -62,7 +58,8 @@ The Hugging Face path of `/api/summarize` has no rate limit today, so it never c
 - [ ] **Step 3: Implement.** In `incrementRateLimit`, pass the signal with the Supabase query builder's `.abortSignal(signal)`. In `checkRateLimit`, use `AbortSignal.timeout(RATE_LIMIT_TIMEOUT_MS)` and treat any error, rejection or abort as `unavailable`. Log the error without the IP address.
 - [ ] **Step 4: Run them and see them pass.**
 - [ ] **Step 5: Route tests.** For each paid route, add `'answers 503 with reason "unavailable" when the counter is unavailable'` with `checkRateLimit` mocked to `{ status: 'unavailable' }`. Assert the status is 503, `body.reason === 'unavailable'`, and no OpenAI or Hugging Face call was made. For captions, cover both the per-IP check and the site-wide Hugging Face check (the second call returns `unavailable`). Update the existing mocks from `{ allowed, count }` to the new shape. Run and see them fail, then switch the routes to `result.status` and `unavailableResponse()`. The caption route keeps its `fail()` shape: `unavailableResponse({ limit })`, so the panel keeps its last count. Run and see them pass.
-- [ ] **Step 6: Commit.** `git commit -m "Refuse paid requests when the rate-limit counter is unavailable"`, naming in the body the security finding on `abea3a9` that this closes.
+- [ ] **Step 6: Hugging Face summarizer limit (owner, 2026-12-18).** Add `SUMMARIZE_HUGGINGFACE_DAILY_LIMIT` (default 10) to `src/lib/consts.ts` via `resolveNumberEnv`, and to `.env.example` and the README. In `src/app/api/summarize/route.ts`, the `huggingface` provider calls `checkRateLimit` with endpoint `summarize-huggingface`. Test first: `'limits the Hugging Face summarizer per IP'` (`limited` → 429 with "Daily Hugging Face summary limit reached (10/day). Try again tomorrow.") and `'answers 503 for Hugging Face when the counter is unavailable'`.
+- [ ] **Step 7: Commit.** `git commit -m "Refuse paid requests when the rate-limit counter is unavailable"`, naming in the body the security finding on `abea3a9` that this closes.
 
 ### Task 2: Local database module
 

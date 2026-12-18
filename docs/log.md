@@ -61,3 +61,10 @@ Owner's words: "yes to both, why are you asking about node version? BTW WHAT THE
 - Plan: `docs/superpowers/plans/2026-12-18-local-data.md`, in 9 tasks.
 - One change to the design made while planning: the model gets the summary plus every message it does not cover yet, rather than only the last 5. Otherwise up to 5 messages could be dropped silently.
 - Finding: the Hugging Face path of `/api/summarize` has no rate limit at all, so its spend has no cap and it will not turn off when Supabase is down. Raised with the owner, not planned.
+
+## 2026-12-18: Hugging Face summarizer limit; go
+
+Owner's words: "'I'd give it a daily limit of 10' - ok but hugging face does the cap actually; you can proceed"
+
+- Decided: the Hugging Face summarizer gets a per-IP daily limit of 10 (`SUMMARIZE_HUGGINGFACE_DAILY_LIMIT`). The owner points out that Hugging Face's prepaid credits already cap the total spend. That is true. The per-IP limit is still worth having: it keeps one visitor from using up the whole balance for everyone, and it means this path also turns off when Supabase is down.
+- The plan was approved, to run the owner's usual way: Claude builds it in this session, then a fresh reviewer checks the whole result.
