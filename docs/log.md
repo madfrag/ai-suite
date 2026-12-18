@@ -43,3 +43,10 @@ Owner's words:
 - Finding: the tests could not be run on this machine. `.nvmrc` asks for Node 26.8.1 and `package.json` `engines` asks for 24.14.0, but only 22.2.0 and 24.12.0 are installed through nvm.
 - New idea, verdict agree (not yet confirmed by the owner): a scheduled GitHub Actions job queries Supabase every few days so the free tier does not pause it (Supabase pauses free projects after about a week without activity). When Supabase cannot be reached, the paid features (chat, summarizer, both server captioners) turn off with a friendly message. Today `src/lib/rate-limit.ts` does the opposite and lets requests through when the counter fails, so this flips it to fail closed. Additions proposed: a short timeout on the counter call so a paused database fails fast instead of hanging, and the in-browser captioner and the local history keep working because they cost nothing.
 - Automated security review of `abea3a9` (medium): the caption route's per-IP and site-wide Hugging Face limits fail open. `checkRateLimit` allows the request when Supabase errors, so a database outage removes the spending cap on the billed provider. Item 5 in the scope (turn paid features off when Supabase is down) fixes this for every paid route, not only captions.
+
+## 2026-12-18: Keep-alive approved; nvm finding
+
+Owner's words: "yes to both, why are you asking about node version? BTW WHAT THE FUCK IS HAPPENING WITH MY NODE???? I use nvm and it keeps deleting installed node versions every several days."
+
+- Approved: the Supabase keep-alive job and turning off paid features when Supabase is down (3-second timeout, the free parts keep working). Added to the local-data design.
+- Node version, still open: CI reads `.nvmrc` (26.8.1), while `package.json` `engines` (24.14.0, set in `7461216` "nodejs version supported by vercel") decides what Vercel runs in production. So CI tests a different Node than production runs. Proposed: set `.nvmrc` to 24.14.0.

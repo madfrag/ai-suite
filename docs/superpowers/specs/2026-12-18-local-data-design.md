@@ -13,6 +13,7 @@ The only thing left on the server is a daily request counter per IP address. It 
 
 - Chat messages, chat summaries and saved article summaries are stored in the browser's IndexedDB, a database built into every browser that keeps data on the device. The features stay the same as today: several chat sessions, the list of previous sessions, long chats that remember earlier context through a running summary, saved article summaries.
 - Supabase holds only the rate-limit counters. Its content tables, the anonymous sign-in and the session cookie are removed.
+- The free Supabase project is kept awake, and when it still cannot be reached, the features that cost money turn off with a friendly message instead of running without a cap (added by the owner on 2026-12-18).
 - The Datenschutz page (German and English) and the consent dialog say what is now true.
 
 ## Non-goals
@@ -102,6 +103,20 @@ The summarizer's Save button writes to `articleSummaries`, and its saved tab rea
 - `src/lib/chatbot/messages.server.ts`; the chat, summary and article functions in `src/lib/db/supabase.server-side.ts`; `src/lib/supabase/server.ts` (the cookie-based client), and with it the `@supabase/ssr` package and the `SUPABASE_PUBLISHABLE_KEY` variable.
 - Kept: `src/lib/supabase/admin.ts`, `incrementRateLimit` and `src/lib/rate-limit.ts`, with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
 
+### When Supabase is down: paid features turn off
+
+Supabase's free tier pauses a project after about a week without activity. Since the rate-limit counters are now Supabase's only job, a paused or failing database matters only for the features that cost the owner money: the chat, the summarizer and the two server captioners (OpenAI and Hugging Face).
+
+Today `checkRateLimit` in `src/lib/rate-limit.ts` lets a request through when the counter call fails. That means an outage removes every spending cap, and an automated security review flagged it on the captioner commit (`abea3a9`). The rule changes to **fail closed**: if the counter cannot be read and incremented within **3 seconds**, the request is refused. A paused database tends to hang rather than error, and the timeout keeps visitors from waiting.
+
+When a paid route is refused this way it answers HTTP 503 with a body such as `{ "error": "...", "reason": "unavailable" }`, kept apart from the 429 for "daily limit reached". The page shows a plain message along the lines of "This part of the demo is resting right now. The in-browser captioner and your saved chats still work." The exact wording is the builder's call, matching the existing limit messages. What costs nothing keeps working: the in-browser captioner, the chat history and saved summaries in IndexedDB, and every static page.
+
+### Keeping Supabase awake
+
+A scheduled GitHub Actions workflow, `.github/workflows/supabase-keepalive.yml`, runs every 3 days and on demand (`workflow_dispatch`). It makes one real database query through Supabase's REST API with the service role key: a `POST` to `/rest/v1/rpc/` for a small read-only function. A request that only touches the API gateway may not count as activity, so it has to reach the database. The workflow fails if the answer is not 200, so a paused project shows up as a red run in GitHub.
+
+It needs two repository secrets, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, which the owner adds in GitHub. The read-only function is added in the same migration that drops the content tables. It returns a constant, so the job never writes or reads visitor data. GitHub turns off scheduled workflows in a repository that has had no commits for 60 days, and the README notes this.
+
 ### Removing the Supabase tables
 
 A new migration drops `chatbot_messages`, `chat_session_summary`, `articles_summary` and `get_chat_session_previews()`, leaving only `api_rate_limits` and its function. The live demo's existing rows are deleted, not moved. They are tied to anonymous cookies, so they could not be matched to visitors' browsers anyway, and keeping them would contradict the reason for this change. The owner applies the migration to the hosted project (`supabase db push`) when deploying. Order matters on the live site: deploy the new code first, then apply the migration, because the old code still reads those tables. Anonymous sign-ins can then be turned off in the Supabase dashboard. The README's setup section and `.env.example` drop what no longer applies. (Builder's note, my call.)
@@ -116,6 +131,7 @@ A new migration drops `chatbot_messages`, `chat_session_summary`, `articles_summ
 - The local database module is tested with `fake-indexeddb` under Vitest (a new dev dependency).
 - The send route: the summary is refreshed at the right uncovered counts and `covered` is reported correctly; an oversized summary is rejected; no database call is made for content.
 - `ChatUI`: a message is saved before sending; the assistant message is saved when the stream completes; private mode writes nothing.
+- `checkRateLimit`: an error or a call slower than 3 seconds refuses the request, and every paid route returns 503 with `reason: "unavailable"`. A test proves the old fail-open code would let the request through.
 - The existing e2e smoke and a11y specs keep passing. The smoke test should now reload a chat page and see the earlier messages, proving they come from the browser.
 
 ## Before building
