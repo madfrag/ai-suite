@@ -31,3 +31,14 @@ Decided:
 ## 2026-12-18: Chat history approach
 
 Owner's words: "yes", agreeing to approach A. Each chat request carries the stored summary plus the messages it does not cover yet, and the server streams a refreshed summary back for the browser to save. Proposed in the same message and not objected to: Dexie as the IndexedDB wrapper; private mode stays and means "not saved, even in this browser"; saved article summaries move to IndexedDB; the Datenschutz page is rewritten. Design written to `docs/superpowers/specs/2026-12-18-local-data-design.md` for review.
+
+## 2026-12-18: Design approved; captioner committed; Supabase keep-alive idea
+
+Owner's words:
+
+> commit the captioner first. plan looks ok. also we might want to add some ping of the supabase db in the github pipeline. It is a free tier currently and the pause it once in a while. If db is not available - all the paid features are not available as well (paid mean si pay for it: apis, etc) with a user friendly message. sounds good?
+
+- The local-data design is approved.
+- The captioner was committed as `abea3a9`. Its verification task (full suite, a11y e2e, manual pass, Hugging Face cost) is still not done.
+- Finding: the tests could not be run on this machine. `.nvmrc` asks for Node 26.8.1 and `package.json` `engines` asks for 24.14.0, but only 22.2.0 and 24.12.0 are installed through nvm.
+- New idea, verdict agree (not yet confirmed by the owner): a scheduled GitHub Actions job queries Supabase every few days so the free tier does not pause it (Supabase pauses free projects after about a week without activity). When Supabase cannot be reached, the paid features (chat, summarizer, both server captioners) turn off with a friendly message. Today `src/lib/rate-limit.ts` does the opposite and lets requests through when the counter fails, so this flips it to fail closed. Additions proposed: a short timeout on the counter call so a paused database fails fast instead of hanging, and the in-browser captioner and the local history keep working because they cost nothing.
