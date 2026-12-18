@@ -107,3 +107,4 @@ Owner's word: "yes", to three things: restart Colima with a 50 GB disk (which al
 
 - Pushed `main` (24 commits, up to `51e96c6`). In CI every job passed (lint, types, unit tests, e2e, accessibility, Lighthouse, build and bundle size) except visual regression. It failed because the captioner's 12 `ProviderPanel` stories had no baseline images yet, as the captioner plan expected.
 - The baseline workflow could not be started from here (the GitHub token lacks admin rights, HTTP 403). The failed run had already uploaded the images it rendered on CI's Linux, which are exactly the missing baselines. They were checked by eye and added from there.
+- Pushed `de652c0` ("push"); CI run 50380066891 is fully green, visual regression included.
