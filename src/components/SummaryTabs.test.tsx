@@ -1,5 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { saveArticleSummary } from '@/lib/local-db/article-summaries';
+import { localDb } from '@/lib/local-db/db';
 import SummaryTabs from './SummaryTabs';
 
 function mockFetchOnce(response: { ok: boolean; body: unknown }) {
@@ -17,6 +20,10 @@ function renderWithText(text: string) {
     });
   }
 }
+
+beforeEach(async () => {
+  await Promise.all(localDb.tables.map((table) => table.clear()));
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -48,11 +55,10 @@ describe('SummaryTabs', () => {
     expect(await screen.findByText('Text is required.')).toBeInTheDocument();
   });
 
-  it('saves the summary and updates the save button', async () => {
+  it('saves to this browser', async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ summaryText: 'a short summary' }) })
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ message: 'Saved.' }) });
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ summaryText: 'a short summary' }) });
     vi.stubGlobal('fetch', fetchMock);
     renderWithText('some article text');
 
@@ -61,16 +67,15 @@ describe('SummaryTabs', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^save$/i }));
     expect(await screen.findByRole('button', { name: /^saved$/i })).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock).toHaveBeenLastCalledWith(
-      '/api/save-summary',
-      expect.objectContaining({
-        body: JSON.stringify({
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await waitFor(async () =>
+      expect(await localDb.articleSummaries.toArray()).toEqual([
+        expect.objectContaining({
           original: 'some article text',
           summary: 'a short summary',
           provider: 'huggingface',
         }),
-      })
+      ])
     );
   });
 
@@ -79,48 +84,30 @@ describe('SummaryTabs', () => {
     expect(screen.getByText(/limited to 20\/day/i)).toBeInTheDocument();
   });
 
-  it('lazy-loads previous summaries only when the accordion is opened', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        summaries: [
-          {
-            id: '1',
-            original: 'an old article',
-            summary: 'an old summary',
-            provider: 'openai',
-            created_at: '',
-          },
-        ],
-      }),
-    });
+  it('lists saved summaries newest first', async () => {
+    const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
+    await saveArticleSummary({ original: 'an old article', summary: 'old', provider: 'openai' });
+    await new Promise((r) => setTimeout(r, 2));
+    await saveArticleSummary({ original: 'a new article', summary: 'new', provider: 'openai' });
     renderWithText('');
 
-    expect(fetchMock).not.toHaveBeenCalled();
-
     fireEvent.click(screen.getByText('Previous Summaries'));
-    expect(await screen.findByText(/an old article/)).toBeInTheDocument();
+    await screen.findByText(/an old article/);
+    const items = screen.getAllByText(/article/).map((el) => el.textContent);
+    expect(items.findIndex((t) => t?.includes('a new article'))).toBeLessThan(
+      items.findIndex((t) => t?.includes('an old article'))
+    );
     expect(screen.getAllByText('OpenAI').length).toBeGreaterThan(0);
-    expect(fetchMock).toHaveBeenCalledWith('/api/summaries');
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('loads a previous summary into a read-only view with no summarize/save controls', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        summaries: [
-          {
-            id: '1',
-            original: 'an old article',
-            summary: 'an old summary',
-            provider: 'openai',
-            created_at: '',
-          },
-        ],
-      }),
+    await saveArticleSummary({
+      original: 'an old article',
+      summary: 'an old summary',
+      provider: 'openai',
     });
-    vi.stubGlobal('fetch', fetchMock);
     renderWithText('');
 
     fireEvent.click(screen.getByText('Previous Summaries'));

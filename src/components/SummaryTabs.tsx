@@ -11,16 +11,15 @@ import { ChevronDown, ChevronUp, Copy, Check } from 'lucide-react';
 import { Switch } from '@/components/ui/switch'; // from shadcn-ui
 import SummarizeButton from './SummarizeButton';
 import SummaryCard from './SummaryCard';
+import {
+  saveArticleSummary,
+  useArticleSummaries,
+  type SavedArticleSummary,
+} from '@/lib/local-db/article-summaries';
 
 type Provider = 'huggingface' | 'openai';
 
-type SavedSummary = {
-  id: string;
-  original: string;
-  summary: string;
-  provider: Provider | null;
-  created_at: string;
-};
+type SavedSummary = SavedArticleSummary;
 
 const PROVIDER_LABEL: Record<Provider, string> = {
   huggingface: 'HuggingFace',
@@ -36,8 +35,8 @@ export default function SummaryTabs({ openaiDailyLimit }: { openaiDailyLimit: nu
   const [savedMap, setSavedMap] = useState<{ [key in Provider]?: boolean }>({});
 
   const [isOpen, setIsOpen] = useState(false);
-  const [savedSummaries, setSavedSummaries] = useState<SavedSummary[]>([]);
-  const [savedSummariesLoading, setSavedSummariesLoading] = useState(false);
+  // Saved summaries live in this browser (IndexedDB) and update live.
+  const savedSummaries = useArticleSummaries();
   const [viewingSaved, setViewingSaved] = useState<SavedSummary | null>(null);
   const [copiedOriginal, setCopiedOriginal] = useState(false);
 
@@ -73,31 +72,15 @@ export default function SummaryTabs({ openaiDailyLimit }: { openaiDailyLimit: nu
 
     setError('');
 
-    const res = await fetch('/api/save-summary', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ original: text, summary, provider: targetProvider }),
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      setError(data.error || 'Failed to save.');
+    try {
+      await saveArticleSummary({ original: text, summary, provider: targetProvider });
+    } catch {
+      setError("Couldn't save in this browser. Storage may be turned off.");
       return;
     }
 
     setSavedMap((prev) => ({ ...prev, [targetProvider]: true }));
     setTimeout(() => setSavedMap((prev) => ({ ...prev, [targetProvider]: false })), 2000);
-  };
-
-  const loadSavedSummaries = async () => {
-    setSavedSummariesLoading(true);
-    const res = await fetch('/api/summaries');
-    if (res.ok) {
-      const data = await res.json();
-      setSavedSummaries(data.summaries);
-    }
-    setSavedSummariesLoading(false);
   };
 
   const viewSavedSummary = (item: SavedSummary) => {
@@ -127,10 +110,7 @@ export default function SummaryTabs({ openaiDailyLimit }: { openaiDailyLimit: nu
         collapsible
         className="border border-border rounded-lg shadow-sm w-full"
         value={isOpen ? 'saved-summaries' : ''}
-        onValueChange={(value) => {
-          setIsOpen(!!value);
-          if (value) loadSavedSummaries();
-        }}
+        onValueChange={(value) => setIsOpen(!!value)}
       >
         <AccordionItem value="saved-summaries">
           <AccordionTrigger className="cursor-pointer flex justify-between items-center text-lg font-medium px-4 py-3 bg-muted text-muted-foreground hover:bg-muted/80 rounded-t-lg w-full">
@@ -142,11 +122,13 @@ export default function SummaryTabs({ openaiDailyLimit }: { openaiDailyLimit: nu
             )}
           </AccordionTrigger>
           <AccordionContent className="p-4 space-y-3 max-h-75 overflow-y-auto bg-card text-card-foreground rounded-b-lg border-t border-border w-full">
-            {savedSummariesLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
-            {!savedSummariesLoading && savedSummaries.length === 0 && (
+            {savedSummaries === undefined && (
+              <p className="text-sm text-muted-foreground">Loading…</p>
+            )}
+            {savedSummaries?.length === 0 && (
               <p className="text-sm text-muted-foreground">No saved summaries found.</p>
             )}
-            {savedSummaries.map((item) => (
+            {savedSummaries?.map((item) => (
               <button
                 key={item.id}
                 onClick={() => viewSavedSummary(item)}
