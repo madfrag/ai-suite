@@ -27,3 +27,7 @@ Decided:
 - Chat messages, and the other things visitors produce, move to IndexedDB in the browser, with the same features as today.
 - The terminal UI only looks like a terminal. Buttons and inputs stay ordinary controls, because recruiters may skim the site on a phone. No typed commands.
 - Keep it simple: this is a frontend portfolio, not a backend or database showcase.
+
+## 2026-12-18: Chat history approach
+
+Owner's words: "yes", agreeing to approach A. Each chat request carries the stored summary plus the messages it does not cover yet, and the server streams a refreshed summary back for the browser to save. Proposed in the same message and not objected to: Dexie as the IndexedDB wrapper; private mode stays and means "not saved, even in this browser"; saved article summaries move to IndexedDB; the Datenschutz page is rewritten. Design written to `docs/superpowers/specs/2026-12-18-local-data-design.md` for review.
