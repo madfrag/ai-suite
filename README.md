@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/madfrag/ai-suite/actions/workflows/ci.yml/badge.svg)
 
-A collection of AI-powered tools built with Next.js 16, React 19, and TypeScript. Currently ships a streaming chatbot with persistent history and a multi-provider text summarizer.
+A collection of AI-powered tools built with Next.js 16, React 19, and TypeScript. Currently ships a streaming chatbot with persistent history, a multi-provider text summarizer, and an image captioner that compares three providers side by side.
 
 **Live demo:** <https://ai-suite-seven.vercel.app>
 
@@ -30,6 +30,13 @@ A collection of AI-powered tools built with Next.js 16, React 19, and TypeScript
 > HuggingFace's BART model has a hard 1024-token context window, so input is
 > truncated to ~3000 characters before it's sent. Long articles get summarized
 > from an excerpt, not the full text. The OpenAI provider has no such limit.
+
+### Image Caption Generator
+
+- Upload one image and caption it with up to three providers side by side, each with its own button, result and daily limit: OpenAI vision, an open-weights vision model hosted on Hugging Face (through its OpenAI-compatible router), and a quantized model that runs in your browser
+- The browser model (`Xenova/vit-gpt2-image-captioning`, ~246 MB) downloads only when the visitor clicks, with a progress bar, and runs in a Web Worker via transformers.js, so nothing is uploaded for that panel
+- Images are downscaled to 1024px client-side, validated server-side (size, magic bytes), processed in memory and never stored
+- The Hugging Face panel is billed per request (free Hugging Face accounts have no included inference credits), so it has a per-IP cap, a site-wide daily cap and a kill switch (`CAPTION_HUGGINGFACE_PAUSED`)
 
 ### Infrastructure
 
@@ -61,7 +68,7 @@ A collection of AI-powered tools built with Next.js 16, React 19, and TypeScript
 - Node.js 26+ (see `.nvmrc`)
 - OpenAI API key
 - Supabase project (for chat persistence and saved summaries) — or run Supabase locally, see below
-- HuggingFace API key (optional, only needed for the HuggingFace summarizer provider)
+- HuggingFace API key (optional, used by the HuggingFace summarizer provider and the image captioner's Hugging Face panel; the captioner needs purchased Hugging Face inference credits)
 
 ### Setup
 
@@ -79,6 +86,10 @@ rate limiter fails with `supabaseKey is required`). Everything else is optional:
 
 - `OPENAI_CHAT_MODEL` / `OPENAI_SUMMARY_MODEL` — override the model used for chat vs. summarization independently. Both fall back to `gpt-5-nano` if unset (and log a warning saying so).
 - `CHAT_DAILY_LIMIT` / `SUMMARIZE_DAILY_LIMIT` — per-IP daily caps, default to 30 and 20.
+- `OPENAI_CAPTION_MODEL` / `HUGGINGFACE_CAPTION_MODEL` — models for the image captioner's two server panels. They fall back to `gpt-5-nano` and `google/gemma-3-12b-it`.
+- `CAPTION_OPENAI_DAILY_LIMIT` / `CAPTION_HUGGINGFACE_DAILY_LIMIT` — per-IP daily caps for captions, default to 15 and 10.
+- `CAPTION_HUGGINGFACE_GLOBAL_DAILY_LIMIT` — site-wide daily cap on Hugging Face captions across all visitors, defaults to 100 (it is billed per request).
+- `CAPTION_HUGGINGFACE_PAUSED` — set to `true` to pause the Hugging Face captioner without a code change. It is read when the server starts, so restart (or redeploy, on Vercel) for it to take effect.
 - `NEXT_PUBLIC_DB_PROVIDER` — defaults to `supabase`.
 
 ### Database

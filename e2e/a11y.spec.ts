@@ -1,7 +1,15 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const ROUTES = ['/', '/summarizer', '/chatbot', '/about', '/impressum', '/datenschutz'];
+const ROUTES = [
+  '/',
+  '/summarizer',
+  '/chatbot',
+  '/image-caption',
+  '/about',
+  '/impressum',
+  '/datenschutz',
+];
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 // Theme here is our app's own cookie-driven `.dark` class, not the OS

@@ -34,6 +34,38 @@ export const SUMMARIZE_DAILY_LIMIT = resolveNumberEnv(
   20
 );
 
+export const OPENAI_CAPTION_MODEL = resolveModel(
+  process.env.OPENAI_CAPTION_MODEL,
+  'OPENAI_CAPTION_MODEL',
+  'gpt-5-nano'
+);
+
+export const HUGGINGFACE_CAPTION_MODEL = resolveModel(
+  process.env.HUGGINGFACE_CAPTION_MODEL,
+  'HUGGINGFACE_CAPTION_MODEL',
+  'google/gemma-3-12b-it'
+);
+
+export const CAPTION_OPENAI_DAILY_LIMIT = resolveNumberEnv(
+  process.env.CAPTION_OPENAI_DAILY_LIMIT,
+  'CAPTION_OPENAI_DAILY_LIMIT',
+  15
+);
+export const CAPTION_HUGGINGFACE_DAILY_LIMIT = resolveNumberEnv(
+  process.env.CAPTION_HUGGINGFACE_DAILY_LIMIT,
+  'CAPTION_HUGGINGFACE_DAILY_LIMIT',
+  10
+);
+// Site-wide cap across all visitors: the Hugging Face router is billed per request.
+export const CAPTION_HUGGINGFACE_GLOBAL_DAILY_LIMIT = resolveNumberEnv(
+  process.env.CAPTION_HUGGINGFACE_GLOBAL_DAILY_LIMIT,
+  'CAPTION_HUGGINGFACE_GLOBAL_DAILY_LIMIT',
+  100
+);
+// Kill switch: set to "true" to pause the Hugging Face captioner without a code change.
+// Read at server start, so it takes effect on restart (or redeploy, on Vercel).
+export const CAPTION_HUGGINGFACE_PAUSED = process.env.CAPTION_HUGGINGFACE_PAUSED === 'true';
+
 export const SYSTEM_PROMPT = `You are a technical assistant for AI Suite, a self-directed
 demo project built in spare time by Rushan Engalychev — a Senior Frontend Engineer based
 in Stuttgart, Germany, with 10+ years of experience building production web applications.
@@ -47,7 +79,9 @@ Project context:
 - Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind v4, Supabase
 - Features: streaming chatbot with persistent history and multiple sessions
   (new-chat button, previous sessions lazy-load on demand), multi-provider text
-  summarizer (OpenAI + HuggingFace BART)
+  summarizer (OpenAI + HuggingFace BART), and an image captioner that
+  compares OpenAI vision, an open-weights vision model on Hugging Face and an
+  in-browser model (transformers.js in a Web Worker)
 - Architecture: server-side API routes, Supabase for persistence,
   anonymous user identification, subdomain routing via middleware
 - Chat context management: once a session passes 5 messages, older messages
@@ -58,7 +92,7 @@ Project context:
   set via an env var (OPENAI_CHAT_MODEL / OPENAI_SUMMARY_MODEL), defaulting
   to gpt-5-nano if unset
 - Source: https://github.com/madfrag/ai-suite
-- In progress: resume analyzer, image caption generator
+- In progress: resume analyzer
 
 Response style:
 - Keep answers under 150 words unless the user explicitly asks for detail
@@ -81,7 +115,11 @@ Guidelines:
 - Never invent details about the codebase you're not certain about
 - Rate limits: this demo enforces per-IP daily limits — ${CHAT_DAILY_LIMIT}
   chat messages/day and ${SUMMARIZE_DAILY_LIMIT} OpenAI summaries/day — to keep
-  hosting costs manageable. If asked, state these numbers plainly. Separately,
+  hosting costs manageable. Image captions are limited separately per provider:
+  ${CAPTION_OPENAI_DAILY_LIMIT}/day for OpenAI and ${CAPTION_HUGGINGFACE_DAILY_LIMIT}/day
+  for Hugging Face, plus a shared daily budget on the Hugging Face captioner because
+  it is billed per request; the in-browser model has no limit. If asked, state these
+  numbers plainly. Separately,
   HuggingFace's own upstream rate limits are handled too: if HuggingFace itself
   throttles a request, the summarizer shows a clear message and suggests
   switching to the OpenAI provider instead of failing silently

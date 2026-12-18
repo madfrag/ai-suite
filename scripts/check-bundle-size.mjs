@@ -26,6 +26,32 @@ const CHUNKS_DIR = '.next/static/chunks';
 // deliberate headroom for legitimate growth without being toothless.
 const BUDGET_BYTES = 350 * 1024;
 
+// Web Worker chunks (the in-browser captioner and transformers.js/ONNX inside it) are
+// only fetched by the worker after an explicit "Download model" click, so they don't
+// count against the budget, which guards the JS every visitor downloads up front.
+// Turbopack hands a worker its chunks through a call of the shape
+//   factory("static/chunks/turbopack-worker-<hash>.js", ["static/chunks/a.js", ...])
+// which we parse rather than guessing from chunk contents: the page's own eager chunk
+// shares small modules with the worker, so a content marker would exempt it too. The
+// shared Turbopack runtime chunk is listed there as well but is eager, so it stays counted.
+// If a Next/Turbopack upgrade changes this shape nothing is exempted and the budget check
+// fails loudly instead of silently passing.
+const WORKER_CHUNK_LIST = /static\/chunks\/(turbopack-worker-[\w-]+\.js)",\[([^\]]*)\]/g;
+const EAGER_RUNTIME_CHUNK = /^turbopack-(?!worker-)/;
+
+function findLazyChunkNames(texts) {
+  const names = new Set();
+  for (const text of texts) {
+    for (const [, entry, list] of text.matchAll(WORKER_CHUNK_LIST)) {
+      names.add(entry);
+      for (const [, name] of list.matchAll(/static\/chunks\/([^"]+\.js)/g)) {
+        if (!EAGER_RUNTIME_CHUNK.test(name)) names.add(name);
+      }
+    }
+  }
+  return names;
+}
+
 function walk(dir) {
   let files = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -50,19 +76,39 @@ if (files.length === 0) {
   process.exit(1);
 }
 
+const contents = new Map(files.map((file) => [file, readFileSync(file)]));
+const lazyNames = findLazyChunkNames(
+  [...contents.values()].map((buffer) => buffer.toString('utf8'))
+);
+
 const sized = files
-  .map((file) => ({ file, gzip: gzipSync(readFileSync(file)).length, raw: statSync(file).size }))
+  .map((file) => ({
+    file,
+    gzip: gzipSync(contents.get(file)).length,
+    raw: statSync(file).size,
+    lazy: lazyNames.has(file.split('/').pop()),
+  }))
   .sort((a, b) => b.gzip - a.gzip);
 
-const totalGzip = sized.reduce((sum, f) => sum + f.gzip, 0);
-const totalRaw = sized.reduce((sum, f) => sum + f.raw, 0);
+const eager = sized.filter((f) => !f.lazy);
+const lazy = sized.filter((f) => f.lazy);
+const totalGzip = eager.reduce((sum, f) => sum + f.gzip, 0);
+const totalRaw = eager.reduce((sum, f) => sum + f.raw, 0);
 
 const fmtKB = (bytes) => (bytes / 1024).toFixed(1) + ' KB';
 
 console.log(`Client JS bundle — ${files.length} chunk(s) under ${CHUNKS_DIR}\n`);
 console.log('Largest chunks:');
-for (const { file, gzip, raw } of sized.slice(0, 10)) {
+for (const { file, gzip, raw } of eager.slice(0, 10)) {
   console.log(`  ${fmtKB(gzip).padStart(9)} gzip  (${fmtKB(raw).padStart(9)} raw)  ${file}`);
+}
+
+if (lazy.length > 0) {
+  const lazyGzip = lazy.reduce((sum, f) => sum + f.gzip, 0);
+  console.log(
+    `\nLazy worker chunks (loaded on demand, not counted): ${lazy.length}, ${fmtKB(lazyGzip)} gzip`
+  );
+  for (const { file, gzip } of lazy) console.log(`  ${fmtKB(gzip).padStart(9)} gzip  ${file}`);
 }
 
 const percent = ((totalGzip / BUDGET_BYTES) * 100).toFixed(1);
