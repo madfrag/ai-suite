@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { CONSENT_STORAGE_KEY, CONSENT_VERSION } from '../src/lib/consent';
 
 // These flows mock the API layer with page.route() rather than hitting real
 // providers — CI only has placeholder OPENAI_API_KEY / SUPABASE creds (see
@@ -10,9 +11,10 @@ import { test, expect, type Page } from '@playwright/test';
 // flow below is about the tools themselves, so start from "already agreed";
 // e2e/consent.spec.ts covers the dialog.
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    window.localStorage.setItem('ai-suite-consent', JSON.stringify({ v: 1 }));
-  });
+  await page.addInitScript(([key, v]) => window.localStorage.setItem(key, JSON.stringify({ v })), [
+    CONSENT_STORAGE_KEY,
+    CONSENT_VERSION,
+  ] as const);
 });
 
 test.describe('homepage navigation', () => {

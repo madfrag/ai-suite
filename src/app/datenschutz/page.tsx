@@ -83,34 +83,20 @@ export default function DatenschutzPage() {
               <div>
                 <h3 className="font-semibold text-foreground">a) Ratenbegrenzung (IP-Adresse)</h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Um Missbrauch der KI-Funktionen zu verhindern und Hosting-Kosten kalkulierbar zu
-                  halten, wird die IP-Adresse jedes Aufrufs der Chat- und Zusammenfassungs-Endpunkte
-                  zusammen mit dem aufgerufenen Endpunkt und dem Datum in der Datenbank (siehe Punkt
-                  4e) gespeichert, um ein tägliches Nutzungslimit durchzusetzen. Die IP-Adresse wird
-                  nicht mit einem Nutzerkonto verknüpft. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO
-                  (berechtigtes Interesse am Schutz vor Missbrauch und an kalkulierbaren
-                  Betriebskosten).
+                  Um Missbrauch der KI-Funktionen zu verhindern und Kosten zu begrenzen, wird bei
+                  jedem Aufruf der Chat-, Zusammenfassungs- und Bildbeschreibungs-Endpunkte ein
+                  Zähler gespeichert: Ihre IP-Adresse, der aufgerufene Endpunkt und das Datum. Der
+                  Zähler liegt in einer Supabase-Datenbank mit Serverstandort EU (Irland), wird
+                  tagesbezogen geführt und nicht mit einem Nutzerkonto verknüpft. Inhalte (Ihre
+                  Nachrichten, Texte oder Bilder) werden dort nicht gespeichert. Ist die Datenbank
+                  nicht erreichbar, sind die kostenpflichtigen Funktionen vorübergehend
+                  abgeschaltet. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse
+                  am Schutz vor Missbrauch und an kalkulierbaren Betriebskosten).
                 </p>
               </div>
 
               <div>
-                <h3 className="font-semibold text-foreground">
-                  b) Anonyme Sitzungen (Supabase Auth)
-                </h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  Wenn Sie dem Hinweis vor der Nutzung des Chatbots oder des Text-Summarizers
-                  zustimmen (siehe Punkt 4g), wird eine anonyme, pseudonyme Sitzungs-ID erzeugt und
-                  in einem Cookie im Browser gespeichert. Vor Ihrer Zustimmung – etwa beim bloßen
-                  Besuch der Startseite – wird keine Sitzung angelegt. Diese ID wird verwendet, um
-                  Chatverläufe und gespeicherte Zusammenfassungen dem jeweiligen Gerät zuordnen zu
-                  können, ohne dass eine Registrierung, ein Name oder eine E-Mail-Adresse
-                  erforderlich ist. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Erbringung der von
-                  Ihnen angefragten Funktion).
-                </p>
-              </div>
-
-              <div>
-                <h3 className="font-semibold text-foreground">c) Theme-Cookie</h3>
+                <h3 className="font-semibold text-foreground">b) Theme-Cookie</h3>
                 <p className="text-muted-foreground leading-relaxed">
                   Ein technisch notwendiges Cookie speichert die von Ihnen gewählte Darstellung
                   (hell/dunkel). Es enthält keine personenbezogenen Daten und dient ausschließlich
@@ -121,7 +107,7 @@ export default function DatenschutzPage() {
 
               <div>
                 <h3 className="font-semibold text-foreground">
-                  d) Chat-Nachrichten und Textzusammenfassungen
+                  c) Chat-Nachrichten und Textzusammenfassungen
                 </h3>
                 <p className="text-muted-foreground leading-relaxed">
                   Wenn Sie den Chatbot oder den Text-Summarizer nutzen, wird der von Ihnen
@@ -147,25 +133,29 @@ export default function DatenschutzPage() {
               </div>
 
               <div>
-                <h3 className="font-semibold text-foreground">e) Speicherung in Supabase</h3>
+                <h3 className="font-semibold text-foreground">d) Speicherung in Ihrem Browser</h3>
                 <p className="text-muted-foreground leading-relaxed">
                   Chatnachrichten, KI-generierte Sitzungszusammenfassungen sowie von Ihnen
-                  gespeicherte Text-Zusammenfassungen werden in einer Supabase-Datenbank mit
-                  Serverstandort EU (Irland) gespeichert. Der Zugriff ist über Row-Level-Security
-                  auf die jeweilige anonyme Sitzungs-ID beschränkt. Rechtsgrundlage: Art. 6 Abs. 1
-                  lit. b DSGVO.
+                  gespeicherte Text-Zusammenfassungen werden ausschließlich im Speicher Ihres
+                  Browsers (IndexedDB) auf Ihrem Gerät abgelegt. Die Server dieser Website speichern
+                  sie nicht. Für jede Antwort sendet Ihr Browser den bisherigen Gesprächsverlauf
+                  bzw. dessen Zusammenfassung mit; der Server verarbeitet ihn nur zur Erzeugung der
+                  Antwort und behält ihn nicht. Sie löschen diese Daten, indem Sie die Website-Daten
+                  Ihres Browsers löschen. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO sowie § 25
+                  Abs. 2 Nr. 2 TDDDG (für die von Ihnen angefragte Funktion unbedingt erforderliche
+                  Speicherung auf Ihrem Gerät).
                 </p>
                 <p className="text-muted-foreground leading-relaxed mt-2">
-                  Im „Privatmodus“ des Chatbots werden Ihre Nachrichten und die Antworten nicht in
-                  der Datenbank gespeichert; der Gesprächsverlauf verbleibt nur im Arbeitsspeicher
-                  Ihres Browsers und geht beim Neuladen oder Verlassen der Seite verloren. Der Text
-                  wird weiterhin zur Beantwortung an den KI-Anbieter übermittelt (siehe Punkt d);
-                  die IP-basierte Ratenbegrenzung (siehe Punkt a) gilt auch im Privatmodus.
+                  Im „Privatmodus“ des Chatbots wird der Gesprächsverlauf auch in Ihrem Browser
+                  nicht gespeichert; er verbleibt nur im Arbeitsspeicher der Seite und geht beim
+                  Neuladen oder Verlassen der Seite verloren. Der Text wird weiterhin zur
+                  Beantwortung an den KI-Anbieter übermittelt (siehe Punkt c); die IP-basierte
+                  Ratenbegrenzung (siehe Punkt a) gilt auch im Privatmodus.
                 </p>
               </div>
 
               <div>
-                <h3 className="font-semibold text-foreground">f) Bildvorschau (Lorem Picsum)</h3>
+                <h3 className="font-semibold text-foreground">e) Bildvorschau (Lorem Picsum)</h3>
                 <p className="text-muted-foreground leading-relaxed">
                   Auf der About-Seite lädt Ihr Browser direkt Vorschaubilder vom Drittanbieter Lorem
                   Picsum (picsum.photos). Dabei kann Ihre IP-Adresse an diesen Anbieter übermittelt
@@ -175,10 +165,10 @@ export default function DatenschutzPage() {
               </div>
 
               <div>
-                <h3 className="font-semibold text-foreground">g) Hinweis- und Zustimmungsdialog</h3>
+                <h3 className="font-semibold text-foreground">f) Hinweis- und Zustimmungsdialog</h3>
                 <p className="text-muted-foreground leading-relaxed">
                   Vor der ersten Nutzung des Chatbots oder des Text-Summarizers werden Sie über die
-                  Verarbeitung (Übermittlung an KI-Anbieter, Speicherung, Sitzungs-Cookie)
+                  Verarbeitung (Übermittlung an KI-Anbieter, Speicherung in Ihrem Browser)
                   informiert und um Ihre Zustimmung gebeten. Ihre Entscheidung wird mit
                   Versionsnummer und Zeitpunkt im lokalen Speicher (localStorage) Ihres Browsers
                   abgelegt, nicht auf dem Server. Lehnen Sie ab, werden Sie zur Startseite geleitet
@@ -196,9 +186,9 @@ export default function DatenschutzPage() {
             <h2 className="text-xl font-bold uppercase tracking-wide">5. Speicherdauer</h2>
             <p className="text-muted-foreground leading-relaxed">
               Die Ratenbegrenzungs-Daten (IP-Adresse) werden tagesbezogen geführt. Chatnachrichten,
-              Sitzungszusammenfassungen und gespeicherte Text-Zusammenfassungen werden gespeichert,
-              bis Sie deren Löschung beantragen (siehe Punkt 6) — eine automatische Löschung erfolgt
-              derzeit nicht.
+              Sitzungszusammenfassungen und gespeicherte Text-Zusammenfassungen liegen nur in Ihrem
+              Browser, bis Sie sie dort löschen (Website-Daten löschen); von den gespeicherten
+              Text-Zusammenfassungen behält der Browser höchstens die 50 neuesten.
             </p>
           </section>
 
@@ -207,9 +197,10 @@ export default function DatenschutzPage() {
             <p className="text-muted-foreground leading-relaxed">
               Sie haben nach der DSGVO insbesondere folgende Rechte: Auskunft (Art. 15),
               Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18),
-              Datenübertragbarkeit (Art. 20) sowie Widerspruch (Art. 21) gegen die Verarbeitung. Da
-              diese Anwendung derzeit keine Selbstbedienungs-Funktion zur Löschung Ihrer Daten
-              anbietet, wenden Sie sich hierfür bitte per E-Mail an{' '}
+              Datenübertragbarkeit (Art. 20) sowie Widerspruch (Art. 21) gegen die Verarbeitung.
+              Ihre Chats und gespeicherten Zusammenfassungen liegen nur in Ihrem Browser und lassen
+              sich dort jederzeit löschen. Für alle anderen Anliegen, etwa zu den Daten der
+              Ratenbegrenzung, wenden Sie sich bitte per E-Mail an{' '}
               <a href="mailto:rushan@engalychev.com" className="underline text-foreground">
                 rushan@engalychev.com
               </a>{' '}
@@ -306,32 +297,19 @@ export default function DatenschutzPage() {
               <div>
                 <h4 className="font-semibold text-foreground">a) Rate limiting (IP address)</h4>
                 <p className="text-muted-foreground leading-relaxed">
-                  To prevent abuse of the AI features and keep hosting costs predictable, the IP
-                  address of every call to the chat and summarization endpoints is stored in the
-                  database (see item 4e) together with the endpoint called and the date, in order to
-                  enforce a daily usage limit. The IP address is not linked to a user account. Legal
-                  basis: Art. 6 (1) (f) GDPR (legitimate interest in protection against abuse and in
-                  predictable operating costs).
+                  To prevent abuse of the AI features and limit costs, each call to the chat,
+                  summarization and image-caption endpoints stores a counter: your IP address, the
+                  endpoint called and the date. The counter is kept in a Supabase database hosted in
+                  the EU (Ireland), on a per-day basis, and is not linked to a user account. No
+                  content (your messages, texts or images) is stored there. If the database cannot
+                  be reached, the paid features are switched off for the time being. Legal basis:
+                  Art. 6 (1) (f) GDPR (legitimate interest in preventing abuse and in predictable
+                  operating costs).
                 </p>
               </div>
 
               <div>
-                <h4 className="font-semibold text-foreground">
-                  b) Anonymous sessions (Supabase Auth)
-                </h4>
-                <p className="text-muted-foreground leading-relaxed">
-                  If you agree to the notice shown before you use the chatbot or the text summarizer
-                  (see item 4g), an anonymous, pseudonymous session ID is created and stored in a
-                  cookie in your browser. No session is created before you agree, for example when
-                  you merely visit the home page. This ID is used to associate chat histories and
-                  saved summaries with your device, without requiring registration, a name or an
-                  email address. Legal basis: Art. 6 (1) (b) GDPR (providing the function you
-                  requested).
-                </p>
-              </div>
-
-              <div>
-                <h4 className="font-semibold text-foreground">c) Theme cookie</h4>
+                <h4 className="font-semibold text-foreground">b) Theme cookie</h4>
                 <p className="text-muted-foreground leading-relaxed">
                   A technically necessary cookie stores your chosen appearance (light/dark). It
                   contains no personal data and serves solely the functionality of the site. Legal
@@ -342,7 +320,7 @@ export default function DatenschutzPage() {
 
               <div>
                 <h4 className="font-semibold text-foreground">
-                  d) Chat messages and text summaries
+                  c) Chat messages and text summaries
                 </h4>
                 <p className="text-muted-foreground leading-relaxed">
                   When you use the chatbot or the text summarizer, the text you enter is transmitted
@@ -367,24 +345,27 @@ export default function DatenschutzPage() {
               </div>
 
               <div>
-                <h4 className="font-semibold text-foreground">e) Storage in Supabase</h4>
+                <h4 className="font-semibold text-foreground">d) Storage in your browser</h4>
                 <p className="text-muted-foreground leading-relaxed">
                   Chat messages, AI-generated session summaries and text summaries you have saved
-                  are stored in a Supabase database hosted in the EU (Ireland). Access is restricted
-                  by row-level security to the respective anonymous session ID. Legal basis: Art. 6
-                  (1) (b) GDPR.
+                  are stored only in your browser&apos;s storage (IndexedDB) on your device. This
+                  website&apos;s servers do not store them. For each reply your browser sends the
+                  conversation so far, or its summary; the server processes it only to generate the
+                  reply and does not keep it. You delete this data by clearing your browser&apos;s
+                  site data. Legal basis: Art. 6 (1) (b) GDPR and § 25 (2) no. 2 TDDDG (storage on
+                  your device that is strictly necessary for the function you requested).
                 </p>
                 <p className="text-muted-foreground leading-relaxed mt-2">
-                  In the chatbot&apos;s &quot;private mode&quot;, your messages and the replies are
-                  not stored in the database; the conversation only stays in your browser&apos;s
-                  memory and is lost when you reload or leave the page. The text is still
-                  transmitted to the AI provider to generate the reply (see item d), and IP-based
-                  rate limiting (see item a) also applies in private mode.
+                  In the chatbot&apos;s &quot;private mode&quot;, the conversation is not saved even
+                  in your browser; it only stays in the page&apos;s memory and is lost when you
+                  reload or leave the page. The text is still transmitted to the AI provider to
+                  generate the reply (see item c), and IP-based rate limiting (see item a) also
+                  applies in private mode.
                 </p>
               </div>
 
               <div>
-                <h4 className="font-semibold text-foreground">f) Image previews (Lorem Picsum)</h4>
+                <h4 className="font-semibold text-foreground">e) Image previews (Lorem Picsum)</h4>
                 <p className="text-muted-foreground leading-relaxed">
                   On the About page, your browser loads preview images directly from the third-party
                   provider Lorem Picsum (picsum.photos). Your IP address may be transmitted to this
@@ -394,10 +375,10 @@ export default function DatenschutzPage() {
               </div>
 
               <div>
-                <h4 className="font-semibold text-foreground">g) Notice and consent dialog</h4>
+                <h4 className="font-semibold text-foreground">f) Notice and consent dialog</h4>
                 <p className="text-muted-foreground leading-relaxed">
                   Before you first use the chatbot or the text summarizer, you are informed about
-                  the processing (transmission to AI providers, storage, session cookie) and asked
+                  the processing (transmission to AI providers, storage in your browser) and asked
                   for your consent. Your decision is stored, together with a version number and
                   timestamp, in your browser&apos;s local storage (localStorage), not on the server.
                   If you decline, you are redirected to the home page and nothing is stored. You can
@@ -413,8 +394,9 @@ export default function DatenschutzPage() {
             <h3 className="text-xl font-bold uppercase tracking-wide">5. Retention period</h3>
             <p className="text-muted-foreground leading-relaxed">
               Rate-limiting data (IP address) is kept on a per-day basis. Chat messages, session
-              summaries and saved text summaries are kept until you request their deletion (see item
-              6) — there is currently no automatic deletion.
+              summaries and saved text summaries stay only in your browser until you delete them
+              there (by clearing site data); of the saved text summaries, the browser keeps at most
+              the 50 newest.
             </p>
           </section>
 
@@ -423,9 +405,9 @@ export default function DatenschutzPage() {
             <p className="text-muted-foreground leading-relaxed">
               Under the GDPR you have, in particular, the following rights: access (Art. 15),
               rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data
-              portability (Art. 20) and objection (Art. 21) to the processing. Since this
-              application currently offers no self-service function for deleting your data, please
-              contact me by email at{' '}
+              portability (Art. 20) and objection (Art. 21) to the processing. Your chats and saved
+              summaries are only in your browser and you can delete them there at any time. For
+              anything else, such as the rate-limiting data, please contact me by email at{' '}
               <a href="mailto:rushan@engalychev.com" className="underline text-foreground">
                 rushan@engalychev.com
               </a>{' '}

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { CONSENT_STORAGE_KEY, CONSENT_VERSION } from '../src/lib/consent';
 import AxeBuilder from '@axe-core/playwright';
 
 const ROUTES = [
@@ -19,9 +20,10 @@ for (const theme of ['light', 'dark'] as const) {
     for (const route of ROUTES) {
       test(`${route || '/'} has no WCAG 2.1 AA violations`, async ({ page, context }, testInfo) => {
         // Scan the tool pages themselves, not the consent gate (scanned below).
-        await page.addInitScript(() => {
-          window.localStorage.setItem('ai-suite-consent', JSON.stringify({ v: 1 }));
-        });
+        await page.addInitScript(
+          ([key, v]) => window.localStorage.setItem(key, JSON.stringify({ v })),
+          [CONSENT_STORAGE_KEY, CONSENT_VERSION] as const
+        );
 
         if (theme === 'dark') {
           await context.addCookies([
@@ -90,7 +92,10 @@ test.describe('consent dialog', () => {
 test.describe('consent dialog — updated-policy notice', () => {
   test('has no WCAG 2.1 AA violations with the notice shown', async ({ page }) => {
     await page.addInitScript(() => {
-      window.localStorage.setItem('ai-suite-consent', JSON.stringify({ v: 0 }));
+      window.localStorage.setItem(
+        'ai-suite-consent',
+        JSON.stringify({ v: 0 }) /* older than any real version */
+      );
     });
     await page.goto('/summarizer', { waitUntil: 'networkidle' });
     await expect(page.getByRole('note')).toBeVisible();
@@ -153,9 +158,10 @@ for (const theme of ['light', 'dark'] as const) {
     page,
     context,
   }) => {
-    await page.addInitScript(() => {
-      window.localStorage.setItem('ai-suite-consent', JSON.stringify({ v: 1 }));
-    });
+    await page.addInitScript(
+      ([key, v]) => window.localStorage.setItem(key, JSON.stringify({ v })),
+      [CONSENT_STORAGE_KEY, CONSENT_VERSION] as const
+    );
     if (theme === 'dark') {
       await context.addCookies([{ name: 'theme', value: 'dark', url: 'http://localhost:3000' }]);
     }
