@@ -68,3 +68,14 @@ Owner's words: "'I'd give it a daily limit of 10' - ok but hugging face does the
 
 - Decided: the Hugging Face summarizer gets a per-IP daily limit of 10 (`SUMMARIZE_HUGGINGFACE_DAILY_LIMIT`). The owner points out that Hugging Face's prepaid credits already cap the total spend. That is true. The per-IP limit is still worth having: it keeps one visitor from using up the whole balance for everyone, and it means this path also turns off when Supabase is down.
 - The plan was approved, to run the owner's usual way: Claude builds it in this session, then a fresh reviewer checks the whole result.
+
+## 2026-12-18: Visitors' data moved to the browser (built)
+
+Commits `9d34095`..`4e27470`, following `docs/superpowers/plans/2026-12-18-local-data.md`.
+
+- Paid routes refuse requests (503, "resting" message) when the rate-limit counter fails or takes over 3 seconds. Checked for real against the dead local Supabase: chat, the Hugging Face summarizer and the caption route each answered 503 in under 0.2 seconds. The Hugging Face summarizer now has its daily limit of 10.
+- Chats, rolling summaries and saved article summaries live in IndexedDB (Dexie, +31 KB gzip; 36 KB of budget left). The chat route stores nothing. Anonymous sign-in, the session cookie, `@supabase/ssr` and five API routes are gone.
+- A migration drops the content tables and adds `keepalive()`; a workflow calls it every 3 days.
+- Datenschutz (DE and EN) and the consent dialog are rewritten; `CONSENT_VERSION` is 2.
+- Checks: 189 unit tests, 40 e2e (including a11y in both themes), lint, types and bundle budget all pass.
+- Findings: Docker's disk is full, so the migration is unverified against a database. The privacy policy has never covered the image captioner. `supabase/config.toml` needed `[inbucket]` renamed to `[local_smtp]` for the current CLI. Also, Prettier pads the scope table, so earlier one-line row edits had silently missed; the table was rewritten whole.
