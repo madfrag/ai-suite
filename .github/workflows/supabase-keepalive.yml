@@ -2,7 +2,9 @@
 # makes one real database call every 3 days so the rate-limit counters stay
 # reachable. A paused project shows up here as a red run.
 #
-# Needs two repository secrets: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
+# Needs two repository secrets: SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. The
+# publishable key is public by design; keepalive() is the only thing it may call
+# here, so GitHub never holds the service-role key.
 # GitHub turns scheduled workflows off in a repository with no commits for
 # 60 days; re-enable it in the Actions tab if that happens.
 name: Supabase keep-alive
@@ -22,10 +24,11 @@ jobs:
       - name: Call the keepalive function
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        # Only the apikey header: new sb_publishable_ keys are not JWTs and are
+        # rejected as a Bearer token; apikey alone works for old and new keys.
         run: |
           curl --fail-with-body -sS -X POST "$SUPABASE_URL/rest/v1/rpc/keepalive" \
-            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
-            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
             -H "Content-Type: application/json" \
             -d '{}'

@@ -108,3 +108,10 @@ Owner's word: "yes", to three things: restart Colima with a 50 GB disk (which al
 - Pushed `main` (24 commits, up to `51e96c6`). In CI every job passed (lint, types, unit tests, e2e, accessibility, Lighthouse, build and bundle size) except visual regression. It failed because the captioner's 12 `ProviderPanel` stories had no baseline images yet, as the captioner plan expected.
 - The baseline workflow could not be started from here (the GitHub token lacks admin rights, HTTP 403). The failed run had already uploaded the images it rendered on CI's Linux, which are exactly the missing baselines. They were checked by eye and added from there.
 - Pushed `de652c0` ("push"); CI run 50380066891 is fully green, visual regression included.
+
+## 2026-12-18: Deployed; keep-alive uses the publishable key
+
+Owner's words: "i did supabase db push and added secrets" and "i have added SUPABASE_PUBLISHABLE_KEY, not SUPABASE_SERVICE_ROLE_KEY".
+
+- Live check after `db push`: the removed routes answer 404; a chat request with an empty body got 400 rather than 503, so the counter (the new `increment_rate_limit` with its one-day cleanup) works on the hosted database; the new privacy sections are live.
+- Decided by the owner's choice of secret: the keep-alive job authenticates with the publishable key, so GitHub never holds the service-role key. A new migration lets `anon` call `keepalive()` (a constant, no table), and the workflow sends the key only as the `apikey` header, which works for both old JWT keys and new `sb_publishable_` keys.
