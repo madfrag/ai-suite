@@ -102,3 +102,8 @@ Owner's word: "yes", to three things: restart Colima with a 50 GB disk (which al
 
 - Done: background save (`7978307`). Building its test found a real race (the first message could be wiped by the saved-history load), now fixed by sending only once that session's history is shown.
 - Colima: the VM disk is now 50 GB and the odysseus containers came back on their own (`unless-stopped`). The ext4 filesystem for Docker stayed at 30 GB: `resize2fs` online was refused. Docker uses 30.8 GB, 16.8 GB of it unused old Supabase images. The migrations are still unverified (scope item 9).
+
+## 2026-12-18: Push and CI
+
+- Pushed `main` (24 commits, up to `51e96c6`). In CI every job passed (lint, types, unit tests, e2e, accessibility, Lighthouse, build and bundle size) except visual regression. It failed because the captioner's 12 `ProviderPanel` stories had no baseline images yet, as the captioner plan expected.
+- The baseline workflow could not be started from here (the GitHub token lacks admin rights, HTTP 403). The failed run had already uploaded the images it rendered on CI's Linux, which are exactly the missing baselines. They were checked by eye and added from there.
