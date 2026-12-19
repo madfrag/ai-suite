@@ -3,12 +3,7 @@
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@radix-ui/react-accordion';
+import { HistoryDropdown } from '@/components/term/HistoryDropdown';
 import { Button } from '@/components/term/Button';
 import { Checkbox } from '@/components/term/Checkbox';
 import { buildChatContext, type ChatTurn } from '@/lib/chatbot/context';
@@ -310,56 +305,43 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
       </div>
 
       {!isPrivate && (
-        <Accordion
-          type="single"
-          collapsible
-          className="relative mb-4 w-full"
-          onValueChange={(value) => setIsOpen(!!value)}
-        >
-          <AccordionItem value="history">
-            <AccordionTrigger className="w-full min-h-10 px-3 flex items-center justify-between text-sm border border-frame cursor-pointer hover:bg-muted data-[state=open]:bg-sel data-[state=open]:text-sel-foreground">
-              <span>Previous Chat Sessions</span>
-              <span aria-hidden="true">{isOpen ? '[-]' : '[+]'}</span>
-            </AccordionTrigger>
-            {/* Overlays the chat instead of pushing it down: the page is fixed-height,
-                so an in-flow list would squeeze the messages. */}
-            <AccordionContent className="t-win t-win-single absolute! inset-x-0 top-full z-20 mt-1 p-2! max-h-[min(18.75rem,45dvh)] overflow-y-auto">
-              {sessions === undefined && (
-                <p className="text-sm text-muted-foreground p-2">Loading…</p>
-              )}
-              {sessions?.length === 0 && (
-                <p className="text-sm text-muted-foreground p-2">No previous chats found.</p>
-              )}
-              {!!sessions?.length && (
-                <table className="t-panel">
-                  <thead>
-                    <tr>
-                      <th>Title</th>
-                      <th className="text-right">Date</th>
+        <div className="mb-4">
+          <HistoryDropdown label="Previous Chat Sessions" open={isOpen} onOpenChange={setIsOpen}>
+            {sessions === undefined && (
+              <p className="text-sm text-muted-foreground p-2">Loading…</p>
+            )}
+            {sessions?.length === 0 && (
+              <p className="text-sm text-muted-foreground p-2">No previous chats found.</p>
+            )}
+            {!!sessions?.length && (
+              <table className="t-panel">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th className="text-right">Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sessions.map((session) => (
+                    <tr
+                      key={session.id}
+                      aria-current={session.id === chatSessionId ? 'true' : undefined}
+                    >
+                      <td className="max-w-0 w-full">
+                        <Link href={`/chatbot/${session.id}`} className="truncate">
+                          {session.title}
+                        </Link>
+                      </td>
+                      <td className="text-right whitespace-nowrap">
+                        {formatDay(session.updatedAt)}
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {sessions.map((session) => (
-                      <tr
-                        key={session.id}
-                        aria-current={session.id === chatSessionId ? 'true' : undefined}
-                      >
-                        <td className="max-w-0 w-full">
-                          <Link href={`/chatbot/${session.id}`} className="truncate">
-                            {session.title}
-                          </Link>
-                        </td>
-                        <td className="text-right whitespace-nowrap">
-                          {formatDay(session.updatedAt)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </HistoryDropdown>
+        </div>
       )}
 
       <div

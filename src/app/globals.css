@@ -439,6 +439,38 @@
     background: repeating-linear-gradient(90deg, var(--hot) 0 0.55rem, transparent 0.55rem 0.6rem);
   }
 
+  /* History picker (previous chats, previous summaries): a bar that opens a
+     list floating over the page, as a select does. */
+  .t-dropdown-trigger {
+    display: flex;
+    width: 100%;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+    border: 1px solid var(--frame);
+    cursor: pointer;
+  }
+  .t-dropdown-trigger:hover {
+    background: var(--muted);
+  }
+  .t-dropdown-trigger[aria-expanded='true'] {
+    background: var(--sel-bg);
+    color: var(--sel-fg);
+    --focus: var(--sel-fg);
+  }
+  .t-win.t-dropdown {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    z-index: 20;
+    margin-top: 0.25rem;
+    padding: 0.5rem;
+    max-height: min(18.75rem, 45dvh);
+    overflow-y: auto;
+  }
+
   /* Function-key bar: the main navigation, pinned to the bottom. */
   .t-keybar {
     position: sticky;

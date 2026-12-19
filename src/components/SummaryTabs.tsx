@@ -1,12 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@radix-ui/react-accordion';
+import { HistoryDropdown } from '@/components/term/HistoryDropdown';
 import { Button } from '@/components/term/Button';
 import { Checkbox } from '@/components/term/Checkbox';
 import { Window } from '@/components/term/Window';
@@ -112,57 +107,40 @@ export default function SummaryTabs({
 
   return (
     <div className="space-y-8">
-      <Accordion
-        type="single"
-        collapsible
-        className="w-full"
-        value={isOpen ? 'saved-summaries' : ''}
-        onValueChange={(value) => setIsOpen(!!value)}
-      >
-        <AccordionItem value="saved-summaries">
-          <AccordionTrigger className="w-full min-h-10 px-3 flex items-center justify-between text-sm border border-frame cursor-pointer hover:bg-muted data-[state=open]:bg-sel data-[state=open]:text-sel-foreground">
-            <span>Previous Summaries</span>
-            <span aria-hidden="true">{isOpen ? '[-]' : '[+]'}</span>
-          </AccordionTrigger>
-          <AccordionContent className="border border-t-0 border-frame bg-card p-2 max-h-75 overflow-y-auto">
-            {savedSummaries === undefined && (
-              <p className="text-sm text-muted-foreground p-2">Loading…</p>
-            )}
-            {savedSummaries?.length === 0 && (
-              <p className="text-sm text-muted-foreground p-2">No saved summaries found.</p>
-            )}
-            {!!savedSummaries?.length && (
-              <table className="t-panel">
-                <thead>
-                  <tr>
-                    <th>Text</th>
-                    <th>By</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {savedSummaries.map((item) => (
-                    <tr
-                      key={item.id}
-                      aria-current={viewingSaved?.id === item.id ? 'true' : undefined}
-                    >
-                      <td className="max-w-0 w-full">
-                        <button onClick={() => viewSavedSummary(item)} className="truncate">
-                          {item.original.length > 100
-                            ? `${item.original.slice(0, 100)}…`
-                            : item.original}
-                        </button>
-                      </td>
-                      <td className="whitespace-nowrap">
-                        {item.provider ? PROVIDER_LABEL[item.provider] : 'Unknown'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
+      <HistoryDropdown label="Previous Summaries" open={isOpen} onOpenChange={setIsOpen}>
+        {savedSummaries === undefined && (
+          <p className="text-sm text-muted-foreground p-2">Loading…</p>
+        )}
+        {savedSummaries?.length === 0 && (
+          <p className="text-sm text-muted-foreground p-2">No saved summaries found.</p>
+        )}
+        {!!savedSummaries?.length && (
+          <table className="t-panel">
+            <thead>
+              <tr>
+                <th>Text</th>
+                <th>By</th>
+              </tr>
+            </thead>
+            <tbody>
+              {savedSummaries.map((item) => (
+                <tr key={item.id} aria-current={viewingSaved?.id === item.id ? 'true' : undefined}>
+                  <td className="max-w-0 w-full">
+                    <button onClick={() => viewSavedSummary(item)} className="truncate">
+                      {item.original.length > 100
+                        ? `${item.original.slice(0, 100)}…`
+                        : item.original}
+                    </button>
+                  </td>
+                  <td className="whitespace-nowrap">
+                    {item.provider ? PROVIDER_LABEL[item.provider] : 'Unknown'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </HistoryDropdown>
 
       {viewingSaved ? (
         <>

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { HistoryDropdown } from './HistoryDropdown';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Checkbox } from './Checkbox';
@@ -61,5 +63,48 @@ describe('Window around a form field', () => {
     );
     expect(screen.getByLabelText('Input Text').tagName).toBe('TEXTAREA');
     expect(screen.queryByRole('region')).toBeNull();
+  });
+});
+
+describe('HistoryDropdown', () => {
+  function Harness() {
+    const [open, setOpen] = useState(false);
+    return (
+      <div>
+        <p>outside</p>
+        <HistoryDropdown label="Previous Summaries" open={open} onOpenChange={setOpen}>
+          <a href="#x">an item</a>
+        </HistoryDropdown>
+      </div>
+    );
+  }
+  const trigger = () => screen.getByRole('button', { name: 'Previous Summaries' });
+
+  it('opens a floating list from its button', () => {
+    render(<Harness />);
+    expect(trigger()).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('an item')).toBeNull();
+    fireEvent.click(trigger());
+    expect(trigger()).toHaveAttribute('aria-expanded', 'true');
+    const list = screen.getByText('an item').closest('.t-dropdown');
+    expect(list).not.toBeNull();
+    expect(trigger()).toHaveAttribute('aria-controls', list!.id);
+  });
+
+  it('closes on Escape and gives focus back to the button', () => {
+    render(<Harness />);
+    fireEvent.click(trigger());
+    fireEvent.keyDown(screen.getByText('an item'), { key: 'Escape' });
+    expect(screen.queryByText('an item')).toBeNull();
+    expect(trigger()).toHaveFocus();
+  });
+
+  it('closes on a click outside, but not on a click inside', () => {
+    render(<Harness />);
+    fireEvent.click(trigger());
+    fireEvent.pointerDown(screen.getByText('an item'));
+    expect(screen.getByText('an item')).toBeInTheDocument();
+    fireEvent.pointerDown(screen.getByText('outside'));
+    expect(screen.queryByText('an item')).toBeNull();
   });
 });

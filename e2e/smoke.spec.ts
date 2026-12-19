@@ -261,13 +261,16 @@ test.describe('chatbot flow', () => {
     await page.getByText('Previous Chat Sessions').click();
     await expect(page.getByText('Previous chat number 0')).toBeVisible();
 
-    const { listOverflow, pageOverflow } = await page.evaluate(() => {
-      const list = document.querySelector('[role="region"]')!;
+    const listId = await page
+      .getByRole('button', { name: 'Previous Chat Sessions' })
+      .getAttribute('aria-controls');
+    const { listOverflow, pageOverflow } = await page.evaluate((id) => {
+      const list = document.getElementById(id!)!;
       return {
         listOverflow: list.scrollHeight - list.clientHeight,
         pageOverflow: document.documentElement.scrollHeight - innerHeight,
       };
-    });
+    }, listId);
     expect(listOverflow).toBeGreaterThan(0);
     expect(pageOverflow).toBeLessThanOrEqual(0);
     expect(await log.evaluate((el) => el.clientHeight)).toBe(heightBefore);
@@ -389,3 +392,30 @@ test('the key bar fits a 360px phone without hidden items', async ({ page }) => 
     .evaluate((el) => el.scrollWidth <= el.clientWidth);
   expect(fits).toBe(true);
 });
+
+// Owner feedback 2026-12-19: both history pickers must behave the same, as a
+// list floating over the page (like a select), not one that pushes it down.
+for (const [route, label, below] of [
+  ['/summarizer', 'Previous Summaries', 'Input Text'],
+  ['/chatbot', 'Previous Chat Sessions', 'Chat messages'],
+] as const) {
+  test(`${label} floats over the page instead of pushing it down`, async ({ page }) => {
+    await page.goto(route);
+    const content =
+      below === 'Input Text'
+        ? page.getByRole('textbox', { name: below })
+        : page.getByRole('log', { name: below });
+    const before = (await content.boundingBox())!.y;
+    await page.getByRole('button', { name: label }).click();
+    await expect(page.getByRole('button', { name: label })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    expect((await content.boundingBox())!.y).toBe(before);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: label })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  });
+}
