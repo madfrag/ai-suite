@@ -89,8 +89,8 @@ export default function ImageCaptioner({ limits, groqPaused }: Props) {
             setDragging(false);
             void selectFile(e.dataTransfer.files[0]);
           }}
-          className={`flex min-h-48 cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed p-6 text-center transition focus-within:ring-2 focus-within:ring-ring ${
-            dragging ? 'border-primary bg-muted' : 'border-border bg-card'
+          className={`flex min-h-48 cursor-pointer flex-col items-center justify-center gap-2 border-2 p-6 text-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-hot ${
+            dragging ? 'border-solid border-hot bg-card' : 'border-dashed border-frame bg-muted'
           }`}
         >
           {preview ? (
@@ -101,7 +101,7 @@ export default function ImageCaptioner({ limits, groqPaused }: Props) {
               Drop an image here, or click to choose one
             </span>
           )}
-          <span className="text-sm font-medium">Choose an image</span>
+          <span className="t-btn">Choose an image</span>
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -121,7 +121,7 @@ export default function ImageCaptioner({ limits, groqPaused }: Props) {
             id="caption-style"
             value={style}
             onChange={(e) => setStyle(e.target.value as CaptionStyle)}
-            className="w-full border border-border bg-background px-3 py-2 rounded"
+            className="t-input"
           >
             {CAPTION_STYLES.map((value) => (
               <option key={value} value={value}>
@@ -137,12 +137,12 @@ export default function ImageCaptioner({ limits, groqPaused }: Props) {
       </div>
 
       {prepError && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="t-win t-win-error t-win-flat p-3! text-sm">
           {prepError}
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-x-6 gap-y-10 pt-2 lg:grid-cols-3">
         <ProviderPanel
           title="OpenAI"
           description="Server · OpenAI vision model"

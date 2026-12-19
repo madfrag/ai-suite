@@ -181,7 +181,7 @@ describe('ChatUI with the browser database', () => {
     fetchMock.mockResolvedValue(streamResponse(answer));
     render(<ChatUI dailyLimit={30} />);
 
-    fireEvent.click(screen.getByRole('switch', { name: 'Private mode' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Private mode' }));
     await send('Hi');
 
     expect(await screen.findByText('Hello there')).toBeInTheDocument();
@@ -218,7 +218,7 @@ describe('ChatUI with the browser database', () => {
   it('Clear chat in private mode also forgets the summary', async () => {
     const many = Array.from({ length: 11 }, (_, i) => `q${i}`);
     render(<ChatUI dailyLimit={30} />);
-    fireEvent.click(screen.getByRole('switch', { name: 'Private mode' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Private mode' }));
 
     // Build a private conversation, the last reply carrying a refreshed summary.
     for (const [i, q] of many.entries()) {

@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
-import { FileText, FileSearch, Bot, Image as ImageIcon } from 'lucide-react';
+import { ButtonLink } from '@/components/term/Button';
+import { Window } from '@/components/term/Window';
 import {
   Dialog,
   DialogContent,
@@ -13,54 +13,36 @@ import {
 
 export default function Home() {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="bg-background text-foreground flex-1 font-sans outline-none"
-    >
-      {/* Hero Section */}
-      <section className="max-w-6xl mx-auto px-6 py-24 border-b border-border">
-        <div className="grid md:grid-cols-2 items-center gap-12">
-          <div>
-            <h1 className="text-6xl font-bold uppercase tracking-tight leading-[1.1] mb-6">
-              AI Tool Suite
-            </h1>
-            <p className="text-lg leading-relaxed text-muted-foreground max-w-prose mb-8">
-              Explore powerful, no-nonsense AI tools for summarizing text, analyzing resumes, and
-              more. Built for clarity and function.
-            </p>
-            <Link
-              href="/summarizer"
-              className="inline-block border border-foreground px-6 py-3 uppercase text-sm tracking-widest hover:bg-foreground hover:text-background transition"
-            >
-              Start Exploring
-            </Link>
-          </div>
-          <div className="text-right hidden md:block">
-            <p className="text-sm uppercase tracking-wide text-muted-foreground">
-              Designed with grid systems & typographic discipline
-            </p>
-          </div>
-        </div>
+    <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+      <section className="max-w-6xl mx-auto px-4 pt-12 pb-10 space-y-6">
+        <h1 className="text-[clamp(2rem,7vw,3.75rem)] font-bold leading-tight">
+          <span className="text-hot">&gt;</span> AI Tool Suite
+          <span className="t-cursor ml-2" aria-hidden="true" />
+        </h1>
+        <p className="text-muted-foreground leading-relaxed max-w-prose">
+          Explore powerful, no-nonsense AI tools for summarizing text, analyzing resumes, and more.
+          Built for clarity and function.
+        </p>
+        <ButtonLink href="/summarizer" variant="primary">
+          Start Exploring
+        </ButtonLink>
       </section>
 
-      {/* Tools Grid */}
-      <section className="max-w-6xl mx-auto px-6 py-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-12">
+      <section
+        aria-label="Tools"
+        className="max-w-6xl mx-auto px-4 pt-6 pb-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12"
+      >
         {tools.map((tool) =>
           tool.available ? (
-            <div
-              key={tool.title}
-              className="border-t-4 border-primary p-6 flex flex-col justify-between shadow-md hover:shadow-lg transition bg-card text-card-foreground"
-            >
-              <div className="mb-4 space-y-2">
-                <tool.icon className="w-8 h-8 text-primary" aria-hidden="true" />
-                <h2 className="text-xl font-bold uppercase tracking-wide">{tool.title}</h2>
-                <p className="text-muted-foreground text-sm leading-relaxed">{tool.description}</p>
+            <Window key={tool.title} title={tool.title} className="flex flex-col gap-4">
+              <p className="text-sm leading-relaxed">{tool.description}</p>
+              <div className="mt-auto flex flex-wrap items-center gap-3">
+                <ButtonLink href={tool.link} variant="primary" size="sm">
+                  Try Now<span className="sr-only">: {tool.title}</span>
+                </ButtonLink>
                 {tool.howItWorks && (
                   <Dialog>
-                    <DialogTrigger className="text-xs font-medium uppercase tracking-wide text-muted-foreground hover:text-foreground underline underline-offset-2 cursor-pointer">
-                      How it works
-                    </DialogTrigger>
+                    <DialogTrigger className="t-btn t-btn-sm">How it works</DialogTrigger>
                     <DialogContent>
                       <DialogHeader>
                         <DialogTitle>{tool.title}</DialogTitle>
@@ -68,7 +50,7 @@ export default function Home() {
                           Implementation details for {tool.title}
                         </DialogDescription>
                       </DialogHeader>
-                      <ul className="space-y-2 text-sm text-muted-foreground list-disc pl-5">
+                      <ul className="t-prose space-y-2 text-sm list-disc pl-5">
                         {tool.howItWorks.map((point) => (
                           <li key={point}>{point}</li>
                         ))}
@@ -77,32 +59,18 @@ export default function Home() {
                   </Dialog>
                 )}
               </div>
-              <Link
-                href={tool.link}
-                className="mt-4 text-sm font-semibold uppercase tracking-wide border-t border-border pt-2 hover:underline"
-              >
-                Try Now →
-              </Link>
-            </div>
+            </Window>
           ) : (
-            <div
+            <Window
               key={tool.title}
-              className="border-t-4 border-muted p-6 flex flex-col justify-between shadow-inner bg-muted text-muted-foreground cursor-not-allowed"
+              title={tool.title}
+              flat
+              className="flex flex-col gap-4 opacity-60"
+              aria-disabled="true"
             >
-              <div className="mb-4 space-y-2">
-                <tool.icon
-                  className="w-8 h-8 text-muted-foreground opacity-70"
-                  aria-hidden="true"
-                />
-                <h2 className="text-xl font-bold uppercase tracking-wide line-through">
-                  {tool.title}
-                </h2>
-                <p className="text-muted-foreground text-sm leading-relaxed">{tool.description}</p>
-              </div>
-              <span className="mt-4 text-sm font-semibold uppercase tracking-wide border-t border-border pt-2 text-muted-foreground cursor-not-allowed">
-                Coming Soon
-              </span>
-            </div>
+              <p className="text-sm leading-relaxed">{tool.description}</p>
+              <span className="t-badge mt-auto self-start">Coming Soon</span>
+            </Window>
           )
         )}
       </section>
@@ -116,7 +84,6 @@ const tools = [
     description:
       'Paste long articles and get concise summaries powered by OpenAI and Hugging Face.',
     link: '/summarizer',
-    icon: FileText,
     available: true,
     howItWorks: [
       'Pick a provider: OpenAI (GPT) for a 5-bullet-point summary, or Hugging Face (BART) for a short abstractive summary.',
@@ -129,14 +96,12 @@ const tools = [
     title: 'Resume Analyzer',
     description: 'Upload your resume and receive detailed feedback and optimization tips.',
     link: '/resume-analyzer',
-    icon: FileSearch,
     available: false,
   },
   {
     title: 'AI Chatbot',
     description: 'Streaming chat with persistent sessions and rolling context compression.',
     link: '/chatbot',
-    icon: Bot,
     available: true,
     howItWorks: [
       'Responses stream token-by-token from OpenAI over a single request, so replies render as they’re generated.',
@@ -150,7 +115,6 @@ const tools = [
     description:
       'Upload an image and compare captions from OpenAI, an open-weights model on Groq, and a model running in your browser.',
     link: '/image-caption',
-    icon: ImageIcon,
     available: true,
     howItWorks: [
       "Upload one image and run up to three captioners side by side: OpenAI vision, an open-weights vision model on Groq's free plan, and a small model that runs in your browser. Each has its own button and result.",

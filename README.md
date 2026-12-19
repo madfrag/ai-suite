@@ -15,7 +15,7 @@ A collection of AI-powered tools built with Next.js 16, React 19, and TypeScript
 - Streaming responses via the OpenAI Responses API
 - Chat history stored only in the visitor's browser (IndexedDB, through Dexie); this site's servers keep no messages
 - Multiple chat sessions, with a "New Chat" button and a previous-sessions list that lazy-loads only when you open it (no fetching your entire history up front)
-- Private mode: a switch on the chat page keeps the conversation in page memory only, not even saved in the browser
+- Private mode: a checkbox on the chat page keeps the conversation in page memory only, not even saved in the browser
 - Long sessions get compressed automatically: the browser sends its stored summary plus the messages it doesn't cover yet; past 10 uncovered messages the server folds all but the last 5 into a new rolling summary and streams it back for the browser to save
 - No sign-up and no session cookie
 - Per-IP daily message limit, to keep hosting costs bounded on a public demo
@@ -25,7 +25,7 @@ A collection of AI-powered tools built with Next.js 16, React 19, and TypeScript
 - Dual-provider support: OpenAI and HuggingFace (`facebook/bart-large-cnn`)
 - Toggle between providers to compare outputs — both stay visible once generated
 - Save summaries in your browser (tagged with which provider produced them, the 50 newest are kept) and browse them in a read-only view later
-- Per-IP daily limit on the OpenAI provider; HuggingFace has no limit here but is a free-tier API and may throttle on its own, in which case the UI surfaces a clear message rather than a generic error
+- Per-IP daily limits on both providers (OpenAI 20, Hugging Face 10); if Hugging Face itself throttles a request, the UI surfaces a clear message rather than a generic error
 
 > HuggingFace's BART model has a hard 1024-token context window, so input is
 > truncated to ~3000 characters before it's sent. Long articles get summarized
@@ -50,7 +50,7 @@ A collection of AI-powered tools built with Next.js 16, React 19, and TypeScript
 ## Tech Stack
 
 - **Framework:** Next.js 16 (App Router)
-- **UI:** React 19, Tailwind CSS v4, Radix UI
+- **UI:** React 19, Tailwind CSS v4, Radix UI primitives. The look is a terminal in the style of Far Manager: framed windows, `[ Button ]` controls, panel tables and a numbered key bar, built from a few shared blocks in `src/components/term` and the `t-*` classes in `src/app/globals.css` (reference: `docs/design/terminal-ui-sample.html`)
 - **Language:** TypeScript
 - **AI:** OpenAI API, HuggingFace Inference API (model names configurable, see below)
 - **Storage:** IndexedDB in the browser (Dexie) for visitors' data; Supabase (PostgreSQL) for rate-limit counters only
@@ -152,6 +152,7 @@ src/
 │   ├── summarizer/        # Summarizer page
 │   └── layout.tsx
 ├── components/            # UI components (ChatUI, SummaryTabs, etc.)
+│   └── term/              # Terminal UI building blocks (Button, Window, Checkbox, KeyBar)
 ├── lib/
 │   ├── local-db/          # The browser database (Dexie): chats, saved summaries
 │   ├── db/                # Server-only rate-limit counter (Supabase)

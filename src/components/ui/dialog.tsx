@@ -2,7 +2,6 @@
 
 import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
@@ -46,15 +45,16 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'fixed top-1/2 left-1/2 z-50 grid w-full max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 border border-border bg-card text-card-foreground p-6 shadow-lg rounded-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
+          // A Far Manager dialog: the window frame, with the title in the top line.
+          't-win fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 pt-8 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
           className
         )}
         {...props}
       >
         {children}
         {showClose && (
-          <DialogPrimitive.Close className="absolute top-4 right-4 opacity-60 hover:opacity-100 transition-opacity cursor-pointer">
-            <X className="w-4 h-4" aria-hidden="true" />
+          <DialogPrimitive.Close className="t-btn t-btn-sm absolute top-1 right-2">
+            <span aria-hidden="true">x</span>
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}
@@ -71,7 +71,7 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn('text-lg font-bold uppercase tracking-wide', className)}
+      className={cn('t-win-title t-win-title-center', className)}
       {...props}
     />
   );

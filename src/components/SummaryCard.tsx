@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Copy, Check } from 'lucide-react';
+import { Button } from '@/components/term/Button';
+import { Window } from '@/components/term/Window';
 
 type SummaryCardProps = {
   title: string;
@@ -20,40 +21,23 @@ export default function SummaryCard({ title, content, onSave, saved }: SummaryCa
   };
 
   return (
-    <div className="border-t-4 border-primary bg-card p-6 shadow-md text-card-foreground">
-      <div className="flex items-center justify-between mb-2 gap-4">
-        <h2 className="uppercase font-bold text-sm tracking-wider text-muted-foreground">
-          {title}
-        </h2>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={handleCopy}
-            className="p-1 rounded opacity-60 hover:opacity-100 transition-opacity cursor-pointer"
-            aria-label="Copy summary"
-          >
-            {copied ? (
-              <Check className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <Copy className="w-4 h-4" aria-hidden="true" />
-            )}
-            <span role="status" className="sr-only">
-              {copied ? 'Copied to clipboard' : ''}
-            </span>
-          </button>
-          {onSave && (
-            <button
-              onClick={onSave}
-              disabled={saved}
-              className="border border-border text-foreground px-3 py-1 rounded uppercase text-xs tracking-wide hover:bg-muted transition disabled:opacity-60"
-            >
-              {/* aria-live (not role="status") — a role would exclude this text from
-                  the button's own accessible-name computation, silently naming it "". */}
-              <span aria-live="polite">{saved ? 'Saved' : 'Save'}</span>
-            </button>
-          )}
-        </div>
+    <Window title={title} frame="single" flat>
+      <p className="whitespace-pre-line leading-relaxed">{content}</p>
+      <div className="flex items-center gap-3 mt-3">
+        <Button size="sm" onClick={handleCopy} aria-label="Copy summary">
+          {copied ? 'copied' : 'copy'}
+          <span role="status" className="sr-only">
+            {copied ? 'Copied to clipboard' : ''}
+          </span>
+        </Button>
+        {onSave && (
+          <Button size="sm" onClick={onSave} disabled={saved}>
+            {/* aria-live (not role="status") — a role would exclude this text from
+                the button's own accessible-name computation, silently naming it "". */}
+            <span aria-live="polite">{saved ? 'Saved' : 'Save'}</span>
+          </Button>
+        )}
       </div>
-      <p className="whitespace-pre-line leading-relaxed text-base">{content}</p>
-    </div>
+    </Window>
   );
 }

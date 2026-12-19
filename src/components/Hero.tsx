@@ -1,7 +1,5 @@
 'use client';
-import { Button } from '@radix-ui/themes';
-import { ArrowRight } from 'lucide-react';
-import Link from 'next/link';
+import { ButtonLink } from '@/components/term/Button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -265,8 +263,8 @@ export default function HeroSection() {
       </div>
 
       <div className="w-full md:w-1/2 space-y-6 text-center md:text-left relative z-20">
-        <h1 className="hero-text text-5xl font-bold tracking-tight leading-tight relative">
-          Frontend Architect &<br />
+        <h1 className="hero-text text-4xl md:text-5xl font-bold leading-tight relative">
+          <span className="text-hot">&gt;</span> Frontend Architect &<br />
           Full-Stack Developer
         </h1>
         <p className="hero-text text-lg text-muted-foreground max-w-lg mx-auto md:mx-0 relative">
@@ -275,15 +273,9 @@ export default function HeroSection() {
         </p>
 
         <div className="hero-cta flex justify-center md:justify-start relative">
-          <Button asChild size="3" radius="large" className="group text-lg px-6 py-3">
-            <Link href="/">
-              Explore My Work
-              <ArrowRight
-                aria-hidden="true"
-                className="ml-2 transition-transform group-hover:translate-x-1"
-              />
-            </Link>
-          </Button>
+          <ButtonLink href="/" variant="primary">
+            Explore My Work
+          </ButtonLink>
         </div>
       </div>
     </section>

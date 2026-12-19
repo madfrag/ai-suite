@@ -9,8 +9,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@radix-ui/react-accordion';
-import { ChevronDown, ChevronUp, Copy, Check, Plus, Lock, Trash2 } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
+import { Button } from '@/components/term/Button';
+import { Checkbox } from '@/components/term/Checkbox';
 import { buildChatContext, type ChatTurn } from '@/lib/chatbot/context';
 import {
   addChatMessage,
@@ -22,6 +22,12 @@ import {
 import { isLocalDbAvailable } from '@/lib/local-db/db';
 
 type Message = ChatTurn | { role: 'system'; content: string };
+
+/** dd.mm, as a file panel shows dates. */
+function formatDay(timestamp: number) {
+  const d = new Date(timestamp);
+  return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
 
 export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
   const params = useParams();
@@ -267,46 +273,36 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
     <main
       id="main-content"
       tabIndex={-1}
-      className="max-w-4xl mx-auto pb-4 pt-16 px-4 h-[calc(100dvh-2.5rem)] min-h-96 flex-none flex flex-col text-foreground bg-background w-full outline-none"
+      className="max-w-5xl mx-auto pb-3 pt-4 px-4 t-app-h min-h-96 flex-none flex flex-col w-full outline-none"
     >
-      <div className="flex items-center justify-between mb-4 border-b border-border pb-4">
-        <h1 className="text-3xl font-bold uppercase flex items-center gap-3">
-          AI Chatbot
-          {isPrivate && (
-            <span className="flex items-center gap-1.5 text-base font-medium text-muted-foreground">
-              <Lock className="w-4 h-4" aria-hidden="true" />· Private
-            </span>
-          )}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-3">
+        <h1 className="text-2xl font-bold flex items-center gap-3">
+          <span>
+            <span className="text-hot">&gt;</span> AI Chatbot
+          </span>
+          {isPrivate && <span className="t-badge font-normal">Private</span>}
         </h1>
-        <div className="flex items-center gap-4">
-          {/* Switch stays rightmost so it doesn't shift when the button label changes width */}
-          <button
+        <div className="flex items-center gap-3">
+          {/* The checkbox stays rightmost so it doesn't shift when the button label changes width */}
+          <Button
+            size="sm"
             onClick={() => {
               if (!isPrivate) return router.push('/chatbot/' + crypto.randomUUID());
               setMessages([]);
               // The summary belongs to the cleared conversation.
               unsavedSummary.current = { summary: null, summarizedCount: 0 };
             }}
-            className="flex items-center gap-1.5 border border-border text-foreground px-4 py-2 rounded uppercase text-sm tracking-wide hover:bg-muted transition"
           >
-            {isPrivate ? (
-              <Trash2 className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <Plus className="w-4 h-4" aria-hidden="true" />
-            )}
             {isPrivate ? 'Clear chat' : 'New Chat'}
-          </button>
-          <div className="flex items-center gap-2 whitespace-nowrap">
-            <Switch
-              id="private-mode"
-              checked={isPrivate}
-              onCheckedChange={handlePrivateChange}
-              disabled={loading || isStreaming}
-            />
-            <label htmlFor="private-mode" className="text-sm cursor-pointer select-none">
-              Private mode
-            </label>
-          </div>
+          </Button>
+          <Checkbox
+            id="private-mode"
+            className="text-sm"
+            label="Private mode"
+            checked={isPrivate}
+            onChange={(e) => handlePrivateChange(e.target.checked)}
+            disabled={loading || isStreaming}
+          />
         </div>
       </div>
 
@@ -314,62 +310,70 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
         <Accordion
           type="single"
           collapsible
-          className="relative mb-6 border border-border rounded-lg shadow-sm w-full"
+          className="relative mb-4 w-full"
           onValueChange={(value) => setIsOpen(!!value)}
         >
           <AccordionItem value="history">
-            <AccordionTrigger className="cursor-pointer flex justify-between items-center text-lg font-medium px-4 py-3 bg-muted text-muted-foreground hover:bg-muted/80 rounded-t-lg w-full">
+            <AccordionTrigger className="w-full min-h-10 px-3 flex items-center justify-between text-sm border border-frame cursor-pointer hover:bg-muted data-[state=open]:bg-sel data-[state=open]:text-sel-foreground">
               <span>Previous Chat Sessions</span>
-              {isOpen ? (
-                <ChevronUp className="w-5 h-5" aria-hidden="true" />
-              ) : (
-                <ChevronDown className="w-5 h-5" aria-hidden="true" />
-              )}
+              <span aria-hidden="true">{isOpen ? '[-]' : '[+]'}</span>
             </AccordionTrigger>
             {/* Overlays the chat instead of pushing it down: the page is fixed-height,
                 so an in-flow list would squeeze the messages. */}
-            <AccordionContent className="absolute inset-x-0 top-full z-20 mt-1 p-4 space-y-3 max-h-[min(18.75rem,45dvh)] overflow-y-auto bg-card text-card-foreground rounded-lg border border-border shadow-lg">
-              {sessions === undefined && <p className="text-sm text-muted-foreground">Loading…</p>}
-              {sessions?.length === 0 && (
-                <p className="text-sm text-muted-foreground">No previous chats found.</p>
+            <AccordionContent className="t-win t-win-single absolute! inset-x-0 top-full z-20 mt-1 p-2! max-h-[min(18.75rem,45dvh)] overflow-y-auto">
+              {sessions === undefined && (
+                <p className="text-sm text-muted-foreground p-2">Loading…</p>
               )}
-              {sessions?.map((session) => (
-                <Link
-                  key={session.id}
-                  href={`/chatbot/${session.id}`}
-                  className="block border border-border rounded-md p-3 bg-background text-foreground hover:bg-muted transition w-full"
-                >
-                  <p className="truncate text-sm text-muted-foreground">{session.title}</p>
-                </Link>
-              ))}
+              {sessions?.length === 0 && (
+                <p className="text-sm text-muted-foreground p-2">No previous chats found.</p>
+              )}
+              {!!sessions?.length && (
+                <table className="t-panel">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th className="text-right">Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sessions.map((session) => (
+                      <tr
+                        key={session.id}
+                        aria-current={session.id === chatSessionId ? 'true' : undefined}
+                      >
+                        <td className="max-w-0 w-full">
+                          <Link href={`/chatbot/${session.id}`} className="truncate">
+                            {session.title}
+                          </Link>
+                        </td>
+                        <td className="text-right whitespace-nowrap">
+                          {formatDay(session.updatedAt)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </AccordionContent>
           </AccordionItem>
         </Accordion>
       )}
 
       <div
-        className={`flex-1 min-h-0 overflow-hidden flex flex-col border rounded-lg text-card-foreground shadow relative w-full transition-colors duration-300 ${
-          isPrivate
-            ? 'border-dashed border-muted-foreground/60 bg-muted/50'
-            : 'border-border bg-card'
+        className={`flex-1 min-h-0 flex flex-col bg-card text-card-foreground border-frame ${
+          isPrivate ? 'border border-dashed' : 'border-[3px] border-double'
         }`}
       >
         <div
           role="log"
           aria-label="Chat messages"
           aria-live="polite"
-          className="flex-1 overflow-y-auto p-4 space-y-4 flex flex-col"
+          className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 flex flex-col"
         >
           {isPrivate && messages.length === 0 && (
-            <div
-              role="note"
-              className="m-auto max-w-sm text-center flex flex-col items-center gap-2 text-muted-foreground"
-            >
-              <Lock className="w-8 h-8" aria-hidden="true" />
-              <p className="text-lg font-semibold text-foreground">
-                Private chat. Not saved, even in this browser.
-              </p>
-              <p className="text-sm">
+            <div role="note" className="m-auto max-w-md text-center flex flex-col gap-2">
+              <p className="font-bold">Private chat. Not saved, even in this browser.</p>
+              <p className="text-sm text-muted-foreground">
                 This conversation lives only in this page&apos;s memory and disappears when you
                 reload, leave the page or turn private mode off. Your messages are still sent to
                 OpenAI to generate replies.
@@ -381,77 +385,61 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
               History can&apos;t be saved in this browser.
             </p>
           )}
-          {messages.map((msg, idx) => (
-            <div
-              key={idx}
-              className={`relative ${
-                msg.role === 'user' ? 'self-end' : 'self-start'
-              } ${msg.role === 'user' ? 'sm:max-w-prose max-w-[85%]' : 'w-[95%]'}`}
-            >
-              <div
-                className={`relative whitespace-pre-wrap px-4 py-3 rounded-md text-sm ${
-                  msg.role === 'user'
-                    ? 'bg-secondary text-secondary-foreground pr-9'
-                    : 'text-foreground pr-9'
-                }`}
-              >
-                {!(isStreaming && idx === messages.length - 1) && (
-                  <button
-                    onClick={() => handleCopy(msg.content, idx)}
-                    className="absolute top-2 right-2 p-1 rounded opacity-40 hover:opacity-100 transition-opacity cursor-pointer"
-                    aria-label="Copy message"
-                  >
-                    {copiedIdx === idx ? (
-                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                    )}
-                    <span role="status" className="sr-only">
-                      {copiedIdx === idx ? 'Copied to clipboard' : ''}
-                    </span>
-                  </button>
+          {messages.map((msg, idx) => {
+            const streamingThis = isStreaming && idx === messages.length - 1;
+            return (
+              <div key={idx} className="grid grid-cols-[4.5ch_1fr] gap-x-2 text-sm">
+                <span
+                  className={`font-bold ${msg.role === 'user' ? 'text-hot' : 'text-muted-foreground'}`}
+                >
+                  {msg.role === 'user' ? 'you>' : 'ai>'}
+                </span>
+                <div className="whitespace-pre-wrap min-w-0 break-words">
+                  {msg.content}
+                  {streamingThis && msg.role === 'assistant' && (
+                    <span className="t-cursor ml-0.5" aria-hidden="true" />
+                  )}
+                </div>
+                {!streamingThis && (
+                  <div className="col-start-2">
+                    <Button
+                      size="sm"
+                      className="min-h-7! text-xs! text-muted-foreground"
+                      onClick={() => handleCopy(msg.content, idx)}
+                      aria-label="Copy message"
+                    >
+                      {copiedIdx === idx ? 'copied' : 'copy'}
+                      <span role="status" className="sr-only">
+                        {copiedIdx === idx ? 'Copied to clipboard' : ''}
+                      </span>
+                    </Button>
+                  </div>
                 )}
-                {msg.content}
               </div>
-              {/* Fade active only while the last assistant message is streaming */}
-              {msg.role === 'assistant' && isStreaming && idx === messages.length - 1 && (
-                <div
-                  className={`absolute bottom-0 left-0 right-0 h-10 rounded-b-md pointer-events-none ${
-                    isPrivate
-                      ? 'bg-[linear-gradient(to_bottom,transparent,color-mix(in_oklab,var(--muted)_50%,var(--background)))]'
-                      : 'bg-[linear-gradient(to_bottom,transparent,var(--card))]'
-                  }`}
-                />
-              )}
-            </div>
-          ))}
+            );
+          })}
           <div
-            className={`ml-5 min-h-5 flex items-center ${
-              !loading && !isStreaming && !error ? 'invisible' : ''
-            }`}
+            className={`min-h-5 text-sm ${!loading && !isStreaming && !error ? 'invisible' : ''}`}
           >
-            <div role="status" aria-live="polite" className="flex items-center">
+            <div role="status" aria-live="polite" className="text-muted-foreground">
               {loading && (
-                <>
-                  <div className="waiting" aria-hidden="true" />
-                  <span className="sr-only">Sending message…</span>
-                </>
+                <p>
+                  <span className="t-spinner" aria-hidden="true" /> Sending message…
+                </p>
               )}
               {isSummarizing && (
-                <>
-                  <div className="summarizing" aria-hidden="true" />
-                  <span className="sr-only">Summarizing conversation…</span>
-                </>
+                <p>
+                  <span className="t-spinner" aria-hidden="true" /> Summarizing conversation…
+                </p>
               )}
               {isReasoning && (
-                <>
-                  <div className="thinking" aria-hidden="true" />
-                  <span className="sr-only">Assistant is thinking…</span>
-                </>
+                <p>
+                  <span className="t-spinner" aria-hidden="true" /> Assistant is thinking…
+                </p>
               )}
             </div>
             {error && (
-              <p role="alert" className="italic text-destructive text-sm">
+              <p role="alert" className="t-win t-win-error t-win-flat p-3!">
                 {error}
               </p>
             )}
@@ -460,29 +448,26 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
         </div>
 
         <div
-          className={`border-t p-4 flex items-center gap-2 sticky bottom-0 left-0 right-0 z-10 w-full ${
-            isPrivate ? 'border-dashed border-muted-foreground/60' : 'border-border bg-card'
-          }`}
+          className={`border-t p-3 flex items-center gap-2 border-frame ${isPrivate ? 'border-dashed' : ''}`}
         >
+          <span className="text-hot font-bold" aria-hidden="true">
+            &gt;
+          </span>
           <label htmlFor="chat-message-input" className="sr-only">
             Message
           </label>
           <input
             id="chat-message-input"
-            className="flex-1 border border-border rounded px-3 py-2 text-sm bg-background text-foreground placeholder:text-muted-foreground"
+            className="t-input flex-1"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && !loading && ready && handleSend()}
             placeholder={isPrivate ? 'Message privately…' : 'Type your message...'}
             disabled={loading || !ready}
           />
-          <button
-            onClick={handleSend}
-            disabled={loading || !ready}
-            className="bg-primary text-primary-foreground px-4 py-2 text-sm uppercase rounded-md hover:opacity-90 transition"
-          >
+          <Button variant="primary" onClick={handleSend} disabled={loading || !ready}>
             {loading ? 'Wait...' : 'Send'}
-          </button>
+          </Button>
         </div>
       </div>
 

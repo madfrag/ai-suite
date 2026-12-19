@@ -213,7 +213,7 @@ test.describe('chatbot flow', () => {
     await expect(page.getByText('Previous Chat Sessions')).toBeVisible();
 
     const sessionUrl = page.url();
-    const privateSwitch = page.getByRole('switch', { name: 'Private mode' });
+    const privateSwitch = page.getByRole('checkbox', { name: 'Private mode' });
     const switchX = (await privateSwitch.boundingBox())!.x;
     await privateSwitch.click();
     // The button label changes width (New Chat -> Clear chat); the switch must not move
@@ -238,7 +238,7 @@ test.describe('chatbot flow', () => {
     });
 
     // Leaving private mode restores the original session URL
-    await page.getByRole('switch', { name: 'Private mode' }).click();
+    await page.getByRole('checkbox', { name: 'Private mode' }).click();
     await expect(page).toHaveURL(sessionUrl);
     await expect(page.getByText('Previous Chat Sessions')).toBeVisible();
   });

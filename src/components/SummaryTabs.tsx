@@ -7,8 +7,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@radix-ui/react-accordion';
-import { ChevronDown, ChevronUp, Copy, Check } from 'lucide-react';
-import { Switch } from '@/components/ui/switch'; // from shadcn-ui
+import { Button } from '@/components/term/Button';
+import { Checkbox } from '@/components/term/Checkbox';
+import { Window } from '@/components/term/Window';
 import SummarizeButton from './SummarizeButton';
 import SummaryCard from './SummaryCard';
 import {
@@ -26,7 +27,13 @@ const PROVIDER_LABEL: Record<Provider, string> = {
   openai: 'OpenAI',
 };
 
-export default function SummaryTabs({ openaiDailyLimit }: { openaiDailyLimit: number }) {
+export default function SummaryTabs({
+  openaiDailyLimit,
+  huggingfaceDailyLimit,
+}: {
+  openaiDailyLimit: number;
+  huggingfaceDailyLimit: number;
+}) {
   const [text, setText] = useState('');
   const [provider, setProvider] = useState<Provider>('huggingface');
   const [results, setResults] = useState<{ [key in Provider]?: string }>({});
@@ -104,90 +111,82 @@ export default function SummaryTabs({ openaiDailyLimit }: { openaiDailyLimit: nu
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Accordion
         type="single"
         collapsible
-        className="border border-border rounded-lg shadow-sm w-full"
+        className="w-full"
         value={isOpen ? 'saved-summaries' : ''}
         onValueChange={(value) => setIsOpen(!!value)}
       >
         <AccordionItem value="saved-summaries">
-          <AccordionTrigger className="cursor-pointer flex justify-between items-center text-lg font-medium px-4 py-3 bg-muted text-muted-foreground hover:bg-muted/80 rounded-t-lg w-full">
+          <AccordionTrigger className="w-full min-h-10 px-3 flex items-center justify-between text-sm border border-frame cursor-pointer hover:bg-muted data-[state=open]:bg-sel data-[state=open]:text-sel-foreground">
             <span>Previous Summaries</span>
-            {isOpen ? (
-              <ChevronUp className="w-5 h-5" aria-hidden="true" />
-            ) : (
-              <ChevronDown className="w-5 h-5" aria-hidden="true" />
-            )}
+            <span aria-hidden="true">{isOpen ? '[-]' : '[+]'}</span>
           </AccordionTrigger>
-          <AccordionContent className="p-4 space-y-3 max-h-75 overflow-y-auto bg-card text-card-foreground rounded-b-lg border-t border-border w-full">
+          <AccordionContent className="border border-t-0 border-frame bg-card p-2 max-h-75 overflow-y-auto">
             {savedSummaries === undefined && (
-              <p className="text-sm text-muted-foreground">Loading…</p>
+              <p className="text-sm text-muted-foreground p-2">Loading…</p>
             )}
             {savedSummaries?.length === 0 && (
-              <p className="text-sm text-muted-foreground">No saved summaries found.</p>
+              <p className="text-sm text-muted-foreground p-2">No saved summaries found.</p>
             )}
-            {savedSummaries?.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => viewSavedSummary(item)}
-                className="block w-full text-left border border-border rounded-md p-3 bg-background hover:bg-muted transition"
-              >
-                <span className="uppercase font-semibold text-xs text-muted-foreground mr-2">
-                  {item.provider ? PROVIDER_LABEL[item.provider] : 'Unknown'}
-                </span>
-                <span className="text-sm text-muted-foreground truncate">
-                  {item.original.length > 100 ? `${item.original.slice(0, 100)}…` : item.original}
-                </span>
-              </button>
-            ))}
+            {!!savedSummaries?.length && (
+              <table className="t-panel">
+                <thead>
+                  <tr>
+                    <th>Text</th>
+                    <th>By</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {savedSummaries.map((item) => (
+                    <tr
+                      key={item.id}
+                      aria-current={viewingSaved?.id === item.id ? 'true' : undefined}
+                    >
+                      <td className="max-w-0 w-full">
+                        <button onClick={() => viewSavedSummary(item)} className="truncate">
+                          {item.original.length > 100
+                            ? `${item.original.slice(0, 100)}…`
+                            : item.original}
+                        </button>
+                      </td>
+                      <td className="whitespace-nowrap">
+                        {item.provider ? PROVIDER_LABEL[item.provider] : 'Unknown'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </AccordionContent>
         </AccordionItem>
       </Accordion>
 
       {viewingSaved ? (
         <>
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">Viewing a saved summary</p>
-            <button
-              onClick={startNewSummary}
-              className="border border-border text-foreground px-4 py-2 rounded uppercase text-sm tracking-wide hover:bg-muted transition"
-            >
-              + New Summary
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="t-badge">Viewing a saved summary</span>
+            <Button onClick={startNewSummary}>+ New Summary</Button>
           </div>
 
-          <div className="space-y-4 bg-card text-card-foreground border border-border rounded-xl p-6 shadow">
-            <div className="flex items-center justify-between mb-1">
-              <label
-                htmlFor="saved-original-text"
-                className="block text-sm font-semibold text-muted-foreground uppercase tracking-wide"
-              >
-                Original Text
-              </label>
-              <button
-                onClick={copyOriginal}
-                className="p-1 rounded opacity-60 hover:opacity-100 transition-opacity cursor-pointer"
-                aria-label="Copy original text"
-              >
-                {copiedOriginal ? (
-                  <Check className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <Copy className="w-4 h-4" aria-hidden="true" />
-                )}
-                <span role="status" className="sr-only">
-                  {copiedOriginal ? 'Copied to clipboard' : ''}
-                </span>
-              </button>
-            </div>
+          <Window title="Original Text" labelFor="saved-original-text">
             <textarea
               id="saved-original-text"
               value={viewingSaved.original}
               readOnly
-              className="w-full min-h-[180px] p-4 text-sm rounded-md bg-background border border-border text-foreground cursor-default"
+              className="t-input cursor-default"
             />
-          </div>
+            <div className="mt-3">
+              <Button size="sm" onClick={copyOriginal} aria-label="Copy original text">
+                {copiedOriginal ? 'copied' : 'copy'}
+                <span role="status" className="sr-only">
+                  {copiedOriginal ? 'Copied to clipboard' : ''}
+                </span>
+              </Button>
+            </div>
+          </Window>
 
           <SummaryCard
             title={`${viewingSaved.provider ? PROVIDER_LABEL[viewingSaved.provider] : 'Unknown'} — Summary`}
@@ -196,54 +195,45 @@ export default function SummaryTabs({ openaiDailyLimit }: { openaiDailyLimit: nu
         </>
       ) : (
         <>
-          <div className="space-y-4 bg-card text-card-foreground border border-border rounded-xl p-6 shadow">
-            <label
-              htmlFor="summarizer-input"
-              className="block text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-1"
-            >
-              Input Text
-            </label>
+          <Window title="Input Text" labelFor="summarizer-input" className="space-y-4">
             <textarea
               id="summarizer-input"
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Paste or write your content here..."
-              className="w-full min-h-[180px] p-4 text-sm rounded-md bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="t-input"
             />
-          </div>
 
-          {/* Toggle Switch Area */}
-          <div className="flex items-center gap-4 bg-card border border-border rounded-md p-4 shadow-sm">
-            <span id="provider-switch-label" className="text-sm font-medium text-muted-foreground">
-              HuggingFace (Short Summary)
-            </span>
-            <Switch
-              checked={provider === 'openai'}
-              onCheckedChange={(checked) => setProvider(checked ? 'openai' : 'huggingface')}
-              aria-labelledby="provider-switch-label provider-switch-label-2"
-            />
-            <span
-              id="provider-switch-label-2"
-              className="text-sm font-medium text-muted-foreground"
-            >
-              OpenAI (Bullet Points)
-            </span>
-          </div>
+            <fieldset className="flex flex-wrap items-center gap-x-6">
+              <legend className="sr-only">Summary type</legend>
+              <Checkbox
+                type="radio"
+                name="summary-provider"
+                label="HuggingFace (Short Summary)"
+                checked={provider === 'huggingface'}
+                onChange={() => setProvider('huggingface')}
+              />
+              <Checkbox
+                type="radio"
+                name="summary-provider"
+                label="OpenAI (Bullet Points)"
+                checked={provider === 'openai'}
+                onChange={() => setProvider('openai')}
+              />
+            </fieldset>
 
-          <p className="text-xs text-muted-foreground">
-            OpenAI summaries are limited to {openaiDailyLimit}/day per visitor. HuggingFace has no
-            daily cap here, but it&apos;s a free-tier API and may rate-limit on its own —
-            you&apos;ll see a message if that happens.
-          </p>
-
-          <SummarizeButton onClick={summarize} loading={loading} />
+            <div className="flex flex-wrap items-center gap-4">
+              <SummarizeButton onClick={summarize} loading={loading} />
+              <p className="text-xs text-muted-foreground">
+                OpenAI summaries are limited to {openaiDailyLimit}/day per visitor, Hugging Face
+                summaries to {huggingfaceDailyLimit}/day.
+              </p>
+            </div>
+          </Window>
 
           {/* Error Message */}
           {error && (
-            <p
-              role="alert"
-              className="text-sm text-destructive bg-destructive/10 rounded px-3 py-2 w-fit"
-            >
+            <p role="alert" className="t-win t-win-error t-win-flat p-3!">
               {error}
             </p>
           )}

@@ -1,6 +1,5 @@
 'use client';
 
-import { Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
 import { useCookies } from 'react-cookie';
 
@@ -15,25 +14,17 @@ export default function ThemeToggle({ initialTheme }: { initialTheme: 'light' | 
     document.documentElement.classList.toggle('dark', newTheme === 'dark');
   };
 
+  // Names the theme it switches to, like the label says; the bar is inverted,
+  // so hover inverts back to the page colours.
   return (
     <button
+      type="button"
       onClick={toggleTheme}
-      className="relative w-8 h-8 flex items-center justify-center rounded-md border border-border hover:bg-muted transition-colors"
+      className="t-btn t-btn-sm text-sel-foreground hover:bg-background hover:text-foreground focus-visible:bg-background focus-visible:text-foreground"
       aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
       aria-pressed={theme === 'dark'}
     >
-      <Sun
-        aria-hidden="true"
-        className={`absolute w-4 h-4 transition-all duration-300 ${
-          theme === 'light' ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 rotate-90 scale-50'
-        }`}
-      />
-      <Moon
-        aria-hidden="true"
-        className={`absolute w-4 h-4 transition-all duration-300 ${
-          theme === 'dark' ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-50'
-        }`}
-      />
+      {theme === 'dark' ? 'Light' : 'Dark'}
     </button>
   );
 }

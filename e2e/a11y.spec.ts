@@ -166,7 +166,7 @@ for (const theme of ['light', 'dark'] as const) {
       await context.addCookies([{ name: 'theme', value: 'dark', url: 'http://localhost:3000' }]);
     }
     await page.goto('/chatbot', { waitUntil: 'networkidle' });
-    await page.getByRole('switch', { name: 'Private mode' }).click();
+    await page.getByRole('checkbox', { name: 'Private mode' }).click();
     await expect(page.getByText('Private chat. Not saved, even in this browser.')).toBeVisible();
 
     const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();

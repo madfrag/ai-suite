@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Button } from '@/components/term/Button';
 import { useRouter } from 'next/navigation';
 import { useContext } from 'react';
 import { ConsentContext } from '@/components/consent-provider';
@@ -24,11 +25,7 @@ export default function ConsentGate({ children }: { children: React.ReactNode })
   if (consent === 'granted') return <>{children}</>;
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="bg-background text-foreground flex-1 py-16 px-4 md:px-8 outline-none"
-    >
+    <main id="main-content" tabIndex={-1} className="flex-1 py-8 px-4 md:px-8 outline-none">
       <Dialog open={consent === 'required' || consent === 'outdated'}>
         <DialogContent
           showClose={false}
@@ -39,7 +36,7 @@ export default function ConsentGate({ children }: { children: React.ReactNode })
           {consent === 'outdated' && (
             <p
               role="note"
-              className="border-l-4 border-primary bg-muted text-foreground rounded-r px-3 py-2 text-sm font-medium"
+              className="border-l-4 border-hot bg-muted text-foreground px-3 py-2 text-sm font-medium"
             >
               We&apos;ve updated our privacy policy since you last agreed. Please review it and
               confirm again.
@@ -49,7 +46,7 @@ export default function ConsentGate({ children }: { children: React.ReactNode })
             <DialogTitle>Before you continue</DialogTitle>
             <DialogDescription>This is a demo, but it does process your data.</DialogDescription>
           </DialogHeader>
-          <ul className="list-disc pl-5 space-y-1.5 text-sm text-muted-foreground">
+          <ul className="t-prose list-disc pl-5 space-y-1.5 text-sm">
             <li>
               What you type is sent to an AI provider (OpenAI, Hugging Face or Groq) and may be
               processed outside the EU, e.g. in the USA.
@@ -66,27 +63,18 @@ export default function ConsentGate({ children }: { children: React.ReactNode })
             <Link
               href="/datenschutz#english"
               target="_blank"
-              className="underline text-foreground hover:text-primary"
+              className="underline underline-offset-2 hover:text-hot"
             >
               privacy policy (Datenschutzerklärung)
             </Link>
             .
           </p>
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => router.push('/')}
-              className="border border-border text-foreground px-4 py-2 rounded uppercase text-sm tracking-wide hover:bg-muted transition cursor-pointer"
-            >
-              Decline
-            </button>
-            <button
-              type="button"
-              onClick={grantConsent}
-              className="bg-primary text-primary-foreground px-4 py-2 text-sm uppercase rounded-md hover:opacity-90 transition cursor-pointer"
-            >
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
+            {/* Decline first: the dialog focuses its first button, so consent is never one Enter away. */}
+            <Button onClick={() => router.push('/')}>Decline</Button>
+            <Button variant="primary" onClick={grantConsent}>
               Agree &amp; continue
-            </button>
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

@@ -13,7 +13,7 @@ function mockFetchOnce(response: { ok: boolean; body: unknown }) {
 }
 
 function renderWithText(text: string) {
-  render(<SummaryTabs openaiDailyLimit={20} />);
+  render(<SummaryTabs openaiDailyLimit={20} huggingfaceDailyLimit={10} />);
   if (text) {
     fireEvent.change(screen.getByPlaceholderText('Paste or write your content here...'), {
       target: { value: text },

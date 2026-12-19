@@ -6,17 +6,11 @@ export const metadata: Metadata = {
 
 export default function ImpressumPage() {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="bg-background text-foreground flex-1 py-16 px-4 md:px-8 outline-none"
-    >
+    <main id="main-content" tabIndex={-1} className="t-prose flex-1 py-8 px-4 md:px-8 outline-none">
       <div className="max-w-3xl mx-auto space-y-12">
         <div lang="de" className="space-y-12">
           <div className="space-y-4">
-            <h1 className="text-4xl font-bold uppercase tracking-tight text-foreground">
-              Impressum
-            </h1>
+            <h1 className="text-3xl font-bold">Impressum</h1>
             <p className="text-muted-foreground leading-relaxed max-w-prose">
               Angaben gemäß § 5 DDG (Digitale-Dienste-Gesetz)
             </p>
@@ -42,7 +36,7 @@ export default function ImpressumPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h2 className="text-xl font-bold uppercase tracking-wide">Kontakt</h2>
+            <h2 className="text-xl font-bold">Kontakt</h2>
             <p className="text-muted-foreground leading-relaxed">
               E-Mail:{' '}
               <a href="mailto:rushan@engalychev.com" className="underline text-foreground">
@@ -52,7 +46,7 @@ export default function ImpressumPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h2 className="text-xl font-bold uppercase tracking-wide">
+            <h2 className="text-xl font-bold">
               Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV
             </h2>
             <p className="text-muted-foreground leading-relaxed">
@@ -61,7 +55,7 @@ export default function ImpressumPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h2 className="text-xl font-bold uppercase tracking-wide">EU-Streitschlichtung</h2>
+            <h2 className="text-xl font-bold">EU-Streitschlichtung</h2>
             <p className="text-muted-foreground leading-relaxed">
               Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS)
               bereit:{' '}
@@ -79,7 +73,7 @@ export default function ImpressumPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h2 className="text-xl font-bold uppercase tracking-wide">Haftung für Inhalte</h2>
+            <h2 className="text-xl font-bold">Haftung für Inhalte</h2>
             <p className="text-muted-foreground leading-relaxed">
               Als Diensteanbieter bin ich gemäß § 7 Abs. 1 DDG für eigene Inhalte auf diesen Seiten
               nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 DDG bin ich als
@@ -94,7 +88,7 @@ export default function ImpressumPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h2 className="text-xl font-bold uppercase tracking-wide">Haftung für Links</h2>
+            <h2 className="text-xl font-bold">Haftung für Links</h2>
             <p className="text-muted-foreground leading-relaxed">
               Dieses Projekt ist eine private Demo-/Portfolio-Anwendung und enthält Links zu
               externen Webseiten Dritter (z. B. GitHub), auf deren Inhalte ich keinen Einfluss habe.
@@ -105,7 +99,7 @@ export default function ImpressumPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h2 className="text-xl font-bold uppercase tracking-wide">Urheberrecht</h2>
+            <h2 className="text-xl font-bold">Urheberrecht</h2>
             <p className="text-muted-foreground leading-relaxed">
               Die durch den Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten
               unterliegen dem deutschen Urheberrecht. Beiträge Dritter sind als solche
@@ -114,7 +108,7 @@ export default function ImpressumPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h2 className="text-xl font-bold uppercase tracking-wide">Hinweis</h2>
+            <h2 className="text-xl font-bold">Hinweis</h2>
             <p className="text-muted-foreground leading-relaxed">
               Dieses Projekt ist eine nicht-kommerzielle Demo-/Portfolio-Anwendung zu
               Demonstrationszwecken und stellt keine geschäftsmäßige, gewinnorientierte
@@ -126,12 +120,10 @@ export default function ImpressumPage() {
         <div
           lang="en"
           id="english"
-          className="scroll-mt-16 space-y-12 border-t-2 border-border pt-12"
+          className="scroll-mt-16 space-y-12 border-t-[3px] border-double border-frame pt-12"
         >
           <div className="space-y-4">
-            <h2 className="text-4xl font-bold uppercase tracking-tight text-foreground">
-              Legal Notice
-            </h2>
+            <h2 className="text-3xl font-bold">Legal Notice</h2>
             <p className="text-muted-foreground leading-relaxed max-w-prose">
               Information pursuant to § 5 DDG (German Digital Services Act)
             </p>
@@ -156,7 +148,7 @@ export default function ImpressumPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h3 className="text-xl font-bold uppercase tracking-wide">Contact</h3>
+            <h3 className="text-xl font-bold">Contact</h3>
             <p className="text-muted-foreground leading-relaxed">
               Email:{' '}
               <a href="mailto:rushan@engalychev.com" className="underline text-foreground">
@@ -166,16 +158,14 @@ export default function ImpressumPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h3 className="text-xl font-bold uppercase tracking-wide">
-              Responsible for content pursuant to § 18 (2) MStV
-            </h3>
+            <h3 className="text-xl font-bold">Responsible for content pursuant to § 18 (2) MStV</h3>
             <p className="text-muted-foreground leading-relaxed">
               Rushan Engalychev (address as above)
             </p>
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h3 className="text-xl font-bold uppercase tracking-wide">EU Dispute Resolution</h3>
+            <h3 className="text-xl font-bold">EU Dispute Resolution</h3>
             <p className="text-muted-foreground leading-relaxed">
               The European Commission provides a platform for online dispute resolution (ODR):{' '}
               <a
@@ -192,7 +182,7 @@ export default function ImpressumPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h3 className="text-xl font-bold uppercase tracking-wide">Liability for Content</h3>
+            <h3 className="text-xl font-bold">Liability for Content</h3>
             <p className="text-muted-foreground leading-relaxed">
               As a service provider, I am responsible for my own content on these pages in
               accordance with general law pursuant to § 7 (1) DDG. Under §§ 8 to 10 DDG, however, I
@@ -206,7 +196,7 @@ export default function ImpressumPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h3 className="text-xl font-bold uppercase tracking-wide">Liability for Links</h3>
+            <h3 className="text-xl font-bold">Liability for Links</h3>
             <p className="text-muted-foreground leading-relaxed">
               This project is a private demo/portfolio application and contains links to external
               third-party websites (e.g. GitHub) over whose content I have no influence. I therefore
@@ -216,7 +206,7 @@ export default function ImpressumPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h3 className="text-xl font-bold uppercase tracking-wide">Copyright</h3>
+            <h3 className="text-xl font-bold">Copyright</h3>
             <p className="text-muted-foreground leading-relaxed">
               The content and works created by the site operator on these pages are subject to
               German copyright law. Contributions by third parties are marked as such.
@@ -224,7 +214,7 @@ export default function ImpressumPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h3 className="text-xl font-bold uppercase tracking-wide">Note</h3>
+            <h3 className="text-xl font-bold">Note</h3>
             <p className="text-muted-foreground leading-relaxed">
               This project is a non-commercial demo/portfolio application for demonstration purposes
               and is not a commercial, profit-oriented service.

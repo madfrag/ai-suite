@@ -163,3 +163,19 @@ Owner's words: "looks good, you can fix contrast issues. i would not use { Label
 
 - Decided: the sample's direction is approved. The main action is marked by colour only, so it reads `[ Label ]` like every other button. The contrast fixes are approved.
 - Contrast in the sample: all three fixes are in (the yellow highlight in dark, the darker red in light, frames in the text colour). The live app uses red as text only on hover (links, Home button) and for decorative icons; that goes away with the redesign, so the live screens are not changed now.
+
+## 2026-12-19: Build the terminal UI
+
+Owner's words: "of course A, wtf. we are in the FE business for a long time already. No need to write a plan. You can implement right away"
+
+- Decided: approach A (shared building blocks, each screen rebuilt on them). No design doc or plan; the approved sample is the reference.
+- Built: every screen now uses the shared blocks (`Button`, `Window`, `Checkbox`, `KeyBar`) and the `t-*` classes in `globals.css`. Claude's calls:
+  - the key bar's numbers are labels only, not keyboard shortcuts, because single-key shortcuts clash with typing and screen-reader keys (WCAG 2.1.4);
+  - no underlined hotkey letters, for the same reason;
+  - the private-mode switch is now a `[x]` checkbox, and the summarizer's provider switch is a pair of `(•)` radio buttons;
+  - a window that frames one form field uses its title as that field's label;
+  - disabled main buttons turn grey rather than faded red;
+  - Geist Sans is no longer loaded, because the whole UI is monospace;
+  - the `/anim` scratch page is untouched;
+  - the summarizer note now gives Hugging Face's real 10-a-day limit (it said "no cap").
+- Two real bugs found while building, both fixed: the page scrolled on long chats, because screen-reader text inside unpositioned buttons stretched the page; and a label matched both a window and its text box.

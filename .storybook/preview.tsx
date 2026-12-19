@@ -1,6 +1,5 @@
 import type { Decorator, Preview } from '@storybook/nextjs-vite';
 import '../src/app/globals.css';
-import '../src/app/custom.css';
 
 const withTheme: Decorator = (Story, context) => {
   const theme = context.globals.theme ?? 'light';

@@ -1,4 +1,5 @@
 import ProviderPanel from '@/components/ProviderPanel';
+import { Button } from '@/components/term/Button';
 import type { useLocalCaptioner } from '@/lib/caption/use-local-captioner';
 import {
   LOCAL_MODEL_ID,
@@ -32,7 +33,7 @@ export default function LocalCaptionPanel({ captioner, run, hasImage }: Props) {
             href={LOCAL_MODEL_PAGE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="underline underline-offset-2 hover:text-foreground"
+            className="underline underline-offset-2 hover:text-hot"
           >
             {LOCAL_MODEL_ID}
           </a>
@@ -40,12 +41,12 @@ export default function LocalCaptionPanel({ captioner, run, hasImage }: Props) {
         </p>
 
         {phase === 'unsupported' && (
-          <p className="text-destructive">
+          <p className="t-win t-win-error t-win-flat p-3!">
             This browser can&apos;t run the on-device model (it needs Web Workers and WebAssembly).
           </p>
         )}
         {phase === 'error' && (
-          <p role="alert" className="text-destructive">
+          <p role="alert" className="t-win t-win-error t-win-flat p-3!">
             {error}
           </p>
         )}
@@ -56,20 +57,16 @@ export default function LocalCaptionPanel({ captioner, run, hasImage }: Props) {
               value={percent}
               max={100}
               aria-label="Model download progress"
-              className="w-full accent-primary"
+              className="t-progress"
             />
             <p aria-live="polite" className="text-xs text-muted-foreground">
               Downloading model… <span aria-hidden="true">{percent}%</span>
             </p>
           </div>
         ) : (
-          <button
-            onClick={download}
-            disabled={phase === 'unsupported'}
-            className="border border-border text-foreground px-4 py-2 rounded uppercase text-xs tracking-wide hover:bg-muted transition disabled:opacity-60 disabled:cursor-not-allowed"
-          >
+          <Button onClick={download} disabled={phase === 'unsupported'}>
             {phase === 'error' ? 'Try again' : `Download model (${LOCAL_MODEL_SIZE_MB} MB)`}
-          </button>
+          </Button>
         )}
       </div>
     );

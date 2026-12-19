@@ -6,17 +6,11 @@ export const metadata: Metadata = {
 
 export default function DatenschutzPage() {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="bg-background text-foreground flex-1 py-16 px-4 md:px-8 outline-none"
-    >
+    <main id="main-content" tabIndex={-1} className="t-prose flex-1 py-8 px-4 md:px-8 outline-none">
       <div className="max-w-3xl mx-auto space-y-12">
         <div lang="de" className="space-y-12">
           <div className="space-y-4">
-            <h1 className="text-4xl font-bold uppercase tracking-tight text-foreground">
-              Datenschutzerklärung
-            </h1>
+            <h1 className="text-3xl font-bold">Datenschutzerklärung</h1>
             <p className="text-muted-foreground leading-relaxed max-w-prose">
               Diese Erklärung informiert Sie darüber, welche personenbezogenen Daten bei der Nutzung
               von AI Suite verarbeitet werden.
@@ -29,7 +23,7 @@ export default function DatenschutzPage() {
           </div>
 
           <section className="space-y-2">
-            <h2 className="text-xl font-bold uppercase tracking-wide">1. Verantwortlicher</h2>
+            <h2 className="text-xl font-bold">1. Verantwortlicher</h2>
             <p className="text-muted-foreground leading-relaxed">
               Rushan Engalychev
               <br />
@@ -49,7 +43,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h2 className="text-xl font-bold uppercase tracking-wide">2. Allgemeines</h2>
+            <h2 className="text-xl font-bold">2. Allgemeines</h2>
             <p className="text-muted-foreground leading-relaxed">
               AI Suite ist ein privates Demo-/Portfolio-Projekt zur Veranschaulichung technischer
               Fähigkeiten. Es werden keine Daten zu Werbezwecken ausgewertet, keine
@@ -58,7 +52,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h2 className="text-xl font-bold uppercase tracking-wide">3. Hosting (Vercel)</h2>
+            <h2 className="text-xl font-bold">3. Hosting (Vercel)</h2>
             <p className="text-muted-foreground leading-relaxed">
               Diese Anwendung wird über Vercel Inc. gehostet (Vercel Inc., 340 S Lemon Ave #4133,
               Walnut, CA 91789, USA). Beim Aufruf der Seite verarbeitet Vercel automatisch
@@ -75,9 +69,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h2 className="text-xl font-bold uppercase tracking-wide">
-              4. Verarbeitete Daten in dieser Anwendung
-            </h2>
+            <h2 className="text-xl font-bold">4. Verarbeitete Daten in dieser Anwendung</h2>
 
             <div className="space-y-4 pt-2">
               <div>
@@ -216,7 +208,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h2 className="text-xl font-bold uppercase tracking-wide">5. Speicherdauer</h2>
+            <h2 className="text-xl font-bold">5. Speicherdauer</h2>
             <p className="text-muted-foreground leading-relaxed">
               Die Ratenbegrenzungs-Daten (IP-Adresse) werden nur für den laufenden Tag gespeichert
               und spätestens beim ersten Aufruf am Folgetag gelöscht. Chatnachrichten,
@@ -227,7 +219,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h2 className="text-xl font-bold uppercase tracking-wide">6. Ihre Rechte</h2>
+            <h2 className="text-xl font-bold">6. Ihre Rechte</h2>
             <p className="text-muted-foreground leading-relaxed">
               Sie haben nach der DSGVO insbesondere folgende Rechte: Auskunft (Art. 15),
               Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18),
@@ -249,9 +241,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h2 className="text-xl font-bold uppercase tracking-wide">
-              7. Keine automatisierte Entscheidungsfindung
-            </h2>
+            <h2 className="text-xl font-bold">7. Keine automatisierte Entscheidungsfindung</h2>
             <p className="text-muted-foreground leading-relaxed">
               Es findet keine automatisierte Entscheidungsfindung im Sinne des Art. 22 DSGVO statt,
               die rechtliche oder ähnlich erhebliche Auswirkungen auf Sie hätte.
@@ -262,12 +252,10 @@ export default function DatenschutzPage() {
         <div
           lang="en"
           id="english"
-          className="scroll-mt-16 space-y-12 border-t-2 border-border pt-12"
+          className="scroll-mt-16 space-y-12 border-t-[3px] border-double border-frame pt-12"
         >
           <div className="space-y-4">
-            <h2 className="text-4xl font-bold uppercase tracking-tight text-foreground">
-              Privacy Policy
-            </h2>
+            <h2 className="text-3xl font-bold">Privacy Policy</h2>
             <p className="text-muted-foreground leading-relaxed max-w-prose">
               This policy explains which personal data is processed when you use AI Suite.
             </p>
@@ -278,7 +266,7 @@ export default function DatenschutzPage() {
           </div>
 
           <section className="space-y-2">
-            <h3 className="text-xl font-bold uppercase tracking-wide">1. Controller</h3>
+            <h3 className="text-xl font-bold">1. Controller</h3>
             <p className="text-muted-foreground leading-relaxed">
               Rushan Engalychev
               <br />
@@ -298,7 +286,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h3 className="text-xl font-bold uppercase tracking-wide">2. General</h3>
+            <h3 className="text-xl font-bold">2. General</h3>
             <p className="text-muted-foreground leading-relaxed">
               AI Suite is a private demo/portfolio project that illustrates technical skills. No
               data is evaluated for advertising purposes, no analytics or tracking tools are used,
@@ -307,7 +295,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h3 className="text-xl font-bold uppercase tracking-wide">3. Hosting (Vercel)</h3>
+            <h3 className="text-xl font-bold">3. Hosting (Vercel)</h3>
             <p className="text-muted-foreground leading-relaxed">
               This application is hosted by Vercel Inc. (Vercel Inc., 340 S Lemon Ave #4133, Walnut,
               CA 91789, USA). When you access the site, Vercel automatically processes technical
@@ -323,9 +311,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h3 className="text-xl font-bold uppercase tracking-wide">
-              4. Data processed in this application
-            </h3>
+            <h3 className="text-xl font-bold">4. Data processed in this application</h3>
 
             <div className="space-y-4 pt-2">
               <div>
@@ -456,7 +442,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h3 className="text-xl font-bold uppercase tracking-wide">5. Retention period</h3>
+            <h3 className="text-xl font-bold">5. Retention period</h3>
             <p className="text-muted-foreground leading-relaxed">
               Rate-limiting data (IP address) is kept only for the current day and deleted at the
               latest with the first request on the following day. Chat messages, session summaries
@@ -467,7 +453,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h3 className="text-xl font-bold uppercase tracking-wide">6. Your rights</h3>
+            <h3 className="text-xl font-bold">6. Your rights</h3>
             <p className="text-muted-foreground leading-relaxed">
               Under the GDPR you have, in particular, the following rights: access (Art. 15),
               rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data
@@ -488,9 +474,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section className="space-y-2 border-t border-border pt-8">
-            <h3 className="text-xl font-bold uppercase tracking-wide">
-              7. No automated decision-making
-            </h3>
+            <h3 className="text-xl font-bold">7. No automated decision-making</h3>
             <p className="text-muted-foreground leading-relaxed">
               No automated decision-making within the meaning of Art. 22 GDPR takes place that would
               have legal or similarly significant effects on you.

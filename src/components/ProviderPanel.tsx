@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import type { RunStatus } from '@/lib/use-provider-run';
+import { Button } from '@/components/term/Button';
+import { Window } from '@/components/term/Window';
 
 export type ProviderLimit = { remaining: number | null; total: number };
 
@@ -48,34 +50,24 @@ export default function ProviderPanel({
       : null;
 
   return (
-    <section
-      aria-label={title}
-      className="border-t-4 border-primary bg-card p-6 shadow-md text-card-foreground flex flex-col gap-4"
-    >
-      <div className="space-y-1">
-        <h2 className="uppercase font-bold text-sm tracking-wider text-muted-foreground">
-          {title}
-        </h2>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
+    <Window title={title} className="flex flex-col gap-4">
+      <p className="text-sm text-muted-foreground">{description}</p>
 
       {setup ?? (
         <div className="space-y-2">
-          <button
-            onClick={onRun}
-            disabled={loading || disabled || exhausted}
-            className="bg-primary text-primary-foreground px-6 py-2 rounded uppercase text-sm tracking-wide hover:opacity-90 transition inline-flex items-center gap-4 disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {loading && <span className="waiting" aria-hidden="true" />}
+          <Button variant="primary" onClick={onRun} disabled={loading || disabled || exhausted}>
+            {loading && <span className="t-spinner" aria-hidden="true" />}
             <span>{loading ? busyLabel : runLabel}</span>
-          </button>
+          </Button>
           {limitText && <p className="text-xs text-muted-foreground">{limitText}</p>}
           {note && <p className="text-xs text-muted-foreground">{note}</p>}
         </div>
       )}
 
       <div aria-live="polite" className="min-h-12">
-        {status === 'error' && error ? <p className="text-sm text-destructive">{error}</p> : null}
+        {status === 'error' && error ? (
+          <p className="t-win t-win-error t-win-flat p-3! text-sm">{error}</p>
+        ) : null}
         {status === 'done' ? (
           <div className="space-y-2">
             <div className="whitespace-pre-line leading-relaxed">{children}</div>
@@ -87,6 +79,6 @@ export default function ProviderPanel({
           </div>
         ) : null}
       </div>
-    </section>
+    </Window>
   );
 }
