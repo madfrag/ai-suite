@@ -181,6 +181,22 @@ describe('POST /api/chat/send', () => {
     expect(JSON.stringify(error.mock.calls)).not.toContain('SECRET-TEXT');
   });
 
+  it('tells the visitor the chat is resting when the model was retired', async () => {
+    create.mockRejectedValue(
+      Object.assign(new Error('404 The model has been deprecated'), {
+        status: 404,
+        code: 'model_not_found',
+        type: 'invalid_request_error',
+      })
+    );
+    const res = await POST(postRequest({ summary: null, messages: turns(1) }));
+
+    expect(await readEvents(res)).toContainEqual({
+      type: 'service.unavailable',
+      error: SERVICE_UNAVAILABLE_MESSAGE,
+    });
+  });
+
   it('tells the visitor the chat is resting when OpenAI is out of credit', async () => {
     create.mockRejectedValue(
       Object.assign(new Error('no credit'), { status: 429, code: 'insufficient_quota' })

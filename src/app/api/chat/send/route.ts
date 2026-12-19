@@ -13,7 +13,7 @@ import {
   getClientIp,
   unavailableResponse,
 } from '@/lib/rate-limit';
-import { isOutOfCredit } from '@/lib/provider-errors';
+import { isProviderUnavailable } from '@/lib/provider-errors';
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
 
@@ -102,7 +102,7 @@ export async function POST(req: Request) {
       } catch (err) {
         // Only the error's name: an upstream message can echo the visitor's text.
         console.error('Chat answer failed:', err instanceof Error ? err.name : 'unknown error');
-        if (isOutOfCredit(err)) {
+        if (isProviderUnavailable(err)) {
           // The stream has already started, so the 503 travels as an event.
           send(controller, { type: 'service.unavailable', error: SERVICE_UNAVAILABLE_MESSAGE });
           controller.close();

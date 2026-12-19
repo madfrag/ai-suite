@@ -6,7 +6,7 @@ import {
   SUMMARIZE_HUGGINGFACE_DAILY_LIMIT,
 } from '@/lib/consts';
 import { checkRateLimit, getClientIp, unavailableResponse } from '@/lib/rate-limit';
-import { isOutOfCredit } from '@/lib/provider-errors';
+import { isProviderUnavailable } from '@/lib/provider-errors';
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
 
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error('Summarize error:', err);
 
-    if (isOutOfCredit(err)) return unavailableResponse();
+    if (isProviderUnavailable(err)) return unavailableResponse();
 
     if (err instanceof UpstreamRateLimitError) {
       return NextResponse.json({ error: err.message }, { status: 429 });

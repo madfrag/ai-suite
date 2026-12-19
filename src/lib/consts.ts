@@ -7,13 +7,13 @@ function resolveModel(envVar: string | undefined, envVarName: string, fallback: 
 export const OPENAI_CHAT_MODEL = resolveModel(
   process.env.OPENAI_CHAT_MODEL,
   'OPENAI_CHAT_MODEL',
-  'gpt-5-nano'
+  'gpt-6-luna'
 );
 
 export const OPENAI_SUMMARY_MODEL = resolveModel(
   process.env.OPENAI_SUMMARY_MODEL,
   'OPENAI_SUMMARY_MODEL',
-  'gpt-5-nano'
+  'gpt-6-luna'
 );
 
 function resolveNumberEnv(envVar: string | undefined, envVarName: string, fallback: number) {
@@ -45,7 +45,7 @@ export const SUMMARIZE_HUGGINGFACE_DAILY_LIMIT = resolveNumberEnv(
 export const OPENAI_CAPTION_MODEL = resolveModel(
   process.env.OPENAI_CAPTION_MODEL,
   'OPENAI_CAPTION_MODEL',
-  'gpt-5-nano'
+  'gpt-6-luna'
 );
 
 // Groq's free plan: the only vision model open to everyone. Marked Preview by
@@ -107,7 +107,7 @@ Project context:
   the browser to save, keeping token usage bounded on long conversations
 - Configuration: the OpenAI models used for chat and summarization are each
   set via an env var (OPENAI_CHAT_MODEL / OPENAI_SUMMARY_MODEL), defaulting
-  to gpt-5-nano if unset
+  to gpt-6-luna if unset
 - Source: https://github.com/madfrag/ai-suite
 - In progress: resume analyzer
 

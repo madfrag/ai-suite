@@ -84,9 +84,9 @@ Fill in `.env.local`. Required: `OPENAI_API_KEY`, `SUPABASE_URL` and
 `SUPABASE_SERVICE_ROLE_KEY`. Without the service-role key the rate limiter
 can't reach Supabase, and the paid features answer 503. Everything else is optional:
 
-- `OPENAI_CHAT_MODEL` / `OPENAI_SUMMARY_MODEL` — override the model used for chat vs. summarization independently. Both fall back to `gpt-5-nano` if unset (and log a warning saying so).
+- `OPENAI_CHAT_MODEL` / `OPENAI_SUMMARY_MODEL` — override the model used for chat vs. summarization independently. Both fall back to `gpt-6-luna` if unset (and log a warning saying so).
 - `CHAT_DAILY_LIMIT` / `SUMMARIZE_DAILY_LIMIT` / `SUMMARIZE_HUGGINGFACE_DAILY_LIMIT` — per-IP daily caps, default to 30, 20 and 10. If the counter in Supabase can't be reached within 3 seconds, the paid features refuse requests (HTTP 503) rather than run without a cap.
-- `OPENAI_CAPTION_MODEL` / `GROQ_CAPTION_MODEL` — models for the image captioner's two server panels. They fall back to `gpt-5-nano` and `qwen/qwen3.8-27b`.
+- `OPENAI_CAPTION_MODEL` / `GROQ_CAPTION_MODEL` — models for the image captioner's two server panels. They fall back to `gpt-6-luna` and `qwen/qwen3.8-27b`.
 - `CAPTION_OPENAI_DAILY_LIMIT` / `CAPTION_GROQ_DAILY_LIMIT` — per-IP daily caps for captions, default to 15 and 5.
 - `CAPTION_GROQ_GLOBAL_DAILY_LIMIT` — site-wide daily cap on Groq captions across all visitors, defaults to 90 (Groq's free plan allows the whole key about 100 a day).
 - `CAPTION_GROQ_PAUSED` — set to `true` to pause the Groq captioner without a code change. It is read when the server starts, so restart (or redeploy, on Vercel) for it to take effect.

@@ -215,3 +215,10 @@ Owner's words: "of course A, wtf. we are in the FE business for a long time alre
     - At 390px it passed either way, because the tile sizes there are whole pixels.
     - Mutation check: hiding the layer makes the test fail again.
 - 2026-12-19, owner: "change about content:" to "Senior Frontend Engineer / 10+ years building production web apps for enterprise clients in finance, insurance and real-time trading — React, TypeScript, SvelteKit, with a focus on performance and accessibility. This site is my playground for trying AI models side by side: what each does well, how fast it is and where it falls short. / LinkedIn · GitHub", with the links https://www.linkedin.com/in/rushanengalychev/ and https://github.com/madfrag. Done as given: the About page heading and text are replaced, and the "Explore My Work" button (it only led back home) is now the two links.
+- 2026-12-19, owner pasted a production error from the chat: "Error: failed to pipe response … [cause]: Error: 404 The model `gpt-5-nano` has been deprecated … code: 'model_not_found'".
+- Cause: OpenAI retired `gpt-5-nano` on 2026-12-11. The live chat broke, and summaries and OpenAI captions use the same model. The key's model list (`/v1/models`) includes `gpt-5.4-nano` and `gpt-6-luna`, and both captioned a test image. Claude picked `gpt-6-luna`, the newest small model and the least likely to be retired soon.
+- Fixed:
+  - the default model for chat, summaries and captions is now `gpt-6-luna`;
+  - a retired model (404 `model_not_found`) now counts like running out of credit: the shared helper, renamed `isProviderUnavailable`, shows the resting message in chat, summaries and captions instead of breaking the chat stream. Both new tests failed first, and fail again without the rule.
+  - Checked end to end on a local production build: a real chat answer streamed, and a real summary came back.
+- Owner action: `.env.local` and `.env.prod` set `OPENAI_CHAT_MODEL` and `OPENAI_SUMMARY_MODEL` to `gpt-5-nano`; Vercel probably does too, and that overrides the code default. Change them to `gpt-6-luna`, or delete them (scope item 21).
