@@ -49,7 +49,8 @@ export const OPENAI_CAPTION_MODEL = resolveModel(
 );
 
 // Groq's free plan: the only vision model open to everyone. Marked Preview by
-// Groq, so it may be withdrawn; the panel then shows the resting message.
+// Groq, so it may be withdrawn; the panel then fails with the generic caption
+// error until this default is changed or GROQ_CAPTION_MODEL is set.
 export const GROQ_CAPTION_MODEL = resolveModel(
   process.env.GROQ_CAPTION_MODEL,
   'GROQ_CAPTION_MODEL',

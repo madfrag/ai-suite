@@ -13,7 +13,10 @@ export default function ImageCaptionPage() {
         <div className="max-w-6xl mx-auto space-y-12">
           <div className="space-y-4">
             <h1 className="text-3xl font-bold">
-              <span className="text-hot">&gt;</span> Image Caption Generator
+              <span className="text-hot" aria-hidden="true">
+                &gt;
+              </span>{' '}
+              Image Caption Generator
             </h1>
             <p className="text-muted-foreground leading-relaxed max-w-prose">
               Upload one image and caption it three ways at once: with OpenAI, with an open-weights

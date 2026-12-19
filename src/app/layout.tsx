@@ -39,7 +39,7 @@ export default async function RootLayout({
           Skip to main content
         </a>
         <Providers>
-          <header className="sticky top-0 z-50 h-(--topbar-h) shrink-0 px-4 flex items-center justify-between gap-4 bg-sel text-sel-foreground">
+          <header className="sticky top-0 z-50 h-(--topbar-h) shrink-0 px-4 flex items-center justify-between gap-4 bg-sel text-sel-foreground t-inverted">
             <nav aria-label="Primary">
               <Link href="/" className="font-bold no-underline hover:underline">
                 ~/ai-suite<span className="sr-only"> (Home)</span>

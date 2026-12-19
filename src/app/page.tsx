@@ -16,7 +16,10 @@ export default function Home() {
     <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
       <section className="max-w-6xl mx-auto px-4 pt-12 pb-10 space-y-6">
         <h1 className="text-[clamp(2rem,7vw,3.75rem)] font-bold leading-tight">
-          <span className="text-hot">&gt;</span> AI Tool Suite
+          <span className="text-hot" aria-hidden="true">
+            &gt;
+          </span>{' '}
+          AI Tool Suite
           <span className="t-cursor ml-2" aria-hidden="true" />
         </h1>
         <p className="text-muted-foreground leading-relaxed max-w-prose">
@@ -88,8 +91,8 @@ const tools = [
     howItWorks: [
       'Pick a provider: OpenAI (GPT) for a 5-bullet-point summary, or Hugging Face (BART) for a short abstractive summary.',
       'Long input is trimmed before it reaches Hugging Face, since bart-large-cnn has a hard 1024-token context window.',
-      'OpenAI requests are rate-limited per visitor per day; Hugging Face runs on a free-tier API with no app-side cap.',
-      'Summaries can be saved to Supabase and revisited later from the "Previous Summaries" panel.',
+      'Both providers are rate-limited per visitor per day.',
+      'Summaries can be saved in your browser and revisited later from the "Previous Summaries" panel.',
     ],
   },
   {
@@ -105,7 +108,7 @@ const tools = [
     available: true,
     howItWorks: [
       'Responses stream token-by-token from OpenAI over a single request, so replies render as they’re generated.',
-      'Sessions persist in Supabase, so a conversation can be closed and picked back up later.',
+      'Sessions are saved in your browser, so a conversation can be closed and picked back up later.',
       'Once a session passes 5 messages, the last 5 stay verbatim and everything older gets compressed into a running AI-generated summary instead of being sent in full.',
       'That summary auto-refreshes every 5 messages, keeping the prompt small without the model losing earlier context.',
     ],

@@ -147,8 +147,17 @@
     @apply bg-background text-foreground;
     font-family: var(--font-geist-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   }
+  /* Focus ring colour. On inverted surfaces (top bar, current table row)
+     the red/yellow ring is under 2:1, so they switch it to their text colour. */
+  :root {
+    --focus: var(--hot);
+  }
+  .t-inverted,
+  .t-panel tr[aria-current] {
+    --focus: var(--sel-fg);
+  }
   :focus-visible {
-    outline: 2px solid var(--hot);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
 }
@@ -220,21 +229,26 @@
     text-decoration: none;
   }
   .t-btn::before {
-    content: '[';
+    content: '[' / '';
   }
   .t-btn::after {
-    content: ']';
+    content: ']' / '';
   }
   .t-btn-primary {
     background: var(--primary);
     color: var(--primary-foreground);
     padding-inline: 0.5rem;
   }
+  .t-btn-quiet {
+    color: var(--muted-foreground);
+  }
+  /* Focus is shown by inverting. The outline stays (transparent) so Windows
+     high-contrast mode, which drops background colours, still draws a ring. */
   .t-btn:hover:not(:disabled),
   .t-btn:focus-visible {
     background: var(--sel-bg);
     color: var(--sel-fg);
-    outline: none;
+    outline: 2px solid transparent;
   }
   .t-btn:disabled,
   .t-btn[aria-disabled='true'] {
@@ -269,7 +283,6 @@
     color: var(--muted-foreground);
   }
   .t-input:focus {
-    outline: none;
     border-bottom-color: var(--hot);
     background: var(--card);
   }
@@ -429,13 +442,12 @@
     z-index: 40;
     display: flex;
     height: var(--keybar-h);
-    overflow-x: auto;
-    scrollbar-width: none;
     background: var(--background);
     border-top: 1px solid var(--frame);
   }
   .t-keybar a {
-    flex: 1 0 auto;
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
     align-items: center;
     white-space: nowrap;
@@ -448,6 +460,9 @@
   }
   .t-keybar span {
     flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     padding: 0.15rem 0.5rem;
     background: var(--sel-bg);
     color: var(--sel-fg);
@@ -456,6 +471,20 @@
   .t-keybar a:hover span {
     background: var(--primary);
     color: var(--primary-foreground);
+  }
+
+  /* Phones: drop the numbers and shrink the labels so all five fit. */
+  @media (width < 40rem) {
+    .t-keybar b {
+      display: none;
+    }
+    .t-keybar a {
+      padding-left: 2px;
+      font-size: 0.8125rem;
+    }
+    .t-keybar span {
+      padding-inline: 0.3rem;
+    }
   }
 
   .t-badge {
@@ -503,19 +532,19 @@
     height: calc(100dvh - var(--topbar-h) - var(--keybar-h) - 2.5rem);
   }
   .t-prose h1::before {
-    content: '> ';
+    content: '> ' / '';
     color: var(--hot);
   }
   .t-prose h2::before {
-    content: '## ';
+    content: '## ' / '';
     color: var(--hot);
   }
   .t-prose h3::before {
-    content: '### ';
+    content: '### ' / '';
     color: var(--hot);
   }
   .t-prose li::marker {
-    content: '* ';
+    content: '* ' / '';
     color: var(--hot);
   }
   .t-prose a {

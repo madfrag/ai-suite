@@ -179,3 +179,13 @@ Owner's words: "of course A, wtf. we are in the FE business for a long time alre
   - the `/anim` scratch page is untouched;
   - the summarizer note now gives Hugging Face's real 10-a-day limit (it said "no cap").
 - Two real bugs found while building, both fixed: the page scrolled on long chats, because screen-reader text inside unpositioned buttons stretched the page; and a label matched both a window and its text box.
+- 2026-12-19, review of `b834105` (Groq) and `dbc4f18` (terminal UI) by a fresh reviewer. It found nothing critical; the logic is unchanged and the Groq key handling is sound. Fixed, each with a test that failed first:
+  - the chat's copy button went unreadable on hover and focus, because a colour utility beat the button's inversion; a `quiet` button variant replaces it;
+  - focus rings were under 2:1 on the inverted top bar and the current table row; inverted surfaces now switch the ring to their own text colour (one `--focus` variable);
+  - text fields hid the focus outline, and buttons dropped theirs, so Windows high-contrast mode showed no focus; text fields keep the outline, buttons keep a transparent one;
+  - the key bar ran off-screen on 360px phones with no scroll hint; below 640px it drops the numbers and shrinks the labels so all five fit.
+- Also fixed:
+  - screen readers no longer read the `[ ]`, `##`, `*` and `>` decorations;
+  - the home page's "How it works" text no longer says Supabase or "no app-side cap";
+  - a comment in `consts.ts` wrongly said a withdrawn Groq model shows the resting message.
+- Deferred minors: scope item 17. The open Groq reasoning-output question is item 18.

@@ -9,7 +9,10 @@ export default function SummarizerPage() {
         <div className="max-w-4xl mx-auto space-y-12">
           <div className="space-y-4">
             <h1 className="text-3xl font-bold">
-              <span className="text-hot">&gt;</span> AI Text Summarizer
+              <span className="text-hot" aria-hidden="true">
+                &gt;
+              </span>{' '}
+              AI Text Summarizer
             </h1>
             <p className="text-muted-foreground leading-relaxed max-w-prose">
               Paste your content below and get either a short summary or bullet points using

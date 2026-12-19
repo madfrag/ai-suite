@@ -278,7 +278,10 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-3">
         <h1 className="text-2xl font-bold flex items-center gap-3">
           <span>
-            <span className="text-hot">&gt;</span> AI Chatbot
+            <span className="text-hot" aria-hidden="true">
+              &gt;
+            </span>{' '}
+            AI Chatbot
           </span>
           {isPrivate && <span className="t-badge font-normal">Private</span>}
         </h1>
@@ -404,7 +407,8 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
                   <div className="col-start-2">
                     <Button
                       size="sm"
-                      className="min-h-7! text-xs! text-muted-foreground"
+                      variant="quiet"
+                      className="min-h-7! text-xs!"
                       onClick={() => handleCopy(msg.content, idx)}
                       aria-label="Copy message"
                     >

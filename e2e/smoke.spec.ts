@@ -308,3 +308,84 @@ test.describe('chatbot flow', () => {
     expect(logOverflow).toBeGreaterThan(0);
   });
 });
+
+// Terminal UI review findings: focus and phone layout.
+// WCAG contrast ratio between two computed rgb() colours.
+function contrast(a: string, b: string) {
+  const lum = (c: string) => {
+    const [r, g, bl] = c
+      .match(/[\d.]+/g)!
+      .slice(0, 3)
+      .map((v) => {
+        const x = Number(v) / 255;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(`terminal UI stays usable (${theme})`, () => {
+    test.beforeEach(async ({ context }) => {
+      await context.addCookies([{ name: 'theme', value: theme, url: 'http://localhost:3000' }]);
+    });
+
+    test('the copy button stays readable when focused', async ({ page }) => {
+      await page.goto('/chatbot');
+      const sessionId = sessionIdOf(page);
+      await seedLocalDb(page, {
+        chatSessions: [
+          {
+            id: sessionId,
+            title: 'A chat',
+            createdAt: 0,
+            updatedAt: 0,
+            summary: null,
+            summarizedCount: 0,
+          },
+        ],
+        chatMessages: [{ sessionId, role: 'user', content: 'Hello', createdAt: 0 }],
+      });
+      const copy = page.getByRole('button', { name: 'Copy message' });
+      await copy.focus();
+      const c = await copy.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return [s.color, s.backgroundColor];
+      });
+      expect(contrast(c[0], c[1])).toBeGreaterThanOrEqual(4.5);
+    });
+
+    test('focus on the inverted top bar is clearly visible', async ({ page }) => {
+      await page.goto('/');
+      await page.keyboard.press('Tab'); // skip link
+      await page.keyboard.press('Tab');
+      const link = page.getByRole('link', { name: /ai-suite/ });
+      await expect(link).toBeFocused();
+      const c = await link.evaluate((el) => [
+        getComputedStyle(el).outlineColor,
+        getComputedStyle(el.closest('header')!).backgroundColor,
+      ]);
+      expect(contrast(c[0], c[1])).toBeGreaterThanOrEqual(3);
+    });
+
+    test('text fields keep a visible outline when focused', async ({ page }) => {
+      await page.goto('/chatbot');
+      const input = page.getByRole('textbox', { name: 'Message' });
+      await expect(input).toBeEnabled(); // disabled until the history loads
+      await input.focus();
+      const s = await input.evaluate((el) => getComputedStyle(el).outlineStyle);
+      expect(s).not.toBe('none');
+    });
+  });
+}
+
+test('the key bar fits a 360px phone without hidden items', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  const fits = await page
+    .getByRole('navigation', { name: 'Main' })
+    .evaluate((el) => el.scrollWidth <= el.clientWidth);
+  expect(fits).toBe(true);
+});

@@ -264,7 +264,10 @@ export default function HeroSection() {
 
       <div className="w-full md:w-1/2 space-y-6 text-center md:text-left relative z-20">
         <h1 className="hero-text text-4xl md:text-5xl font-bold leading-tight relative">
-          <span className="text-hot">&gt;</span> Frontend Architect &<br />
+          <span className="text-hot" aria-hidden="true">
+            &gt;
+          </span>{' '}
+          Frontend Architect &<br />
           Full-Stack Developer
         </h1>
         <p className="hero-text text-lg text-muted-foreground max-w-lg mx-auto md:mx-0 relative">
