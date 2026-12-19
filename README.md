@@ -163,12 +163,6 @@ src/
 
 ---
 
-## Roadmap
-
-- [ ] Resume analyzer
-
----
-
 ## License
 
 MIT

@@ -201,3 +201,7 @@ Owner's words: "of course A, wtf. we are in the FE business for a long time alre
   - the home intro now says it is a set of experiments with providers, not a product;
   - the page description that search results and link previews show ("A suite of AI tools for developers and enthusiasts") was reworded the same way.
 - Open question raised: the "Resume Analyzer — Coming Soon" card promises a product feature, which doesn't fit "experiments" (scope item 20).
+- 2026-12-19, owner: "yes, go ahead" (drop the Resume Analyzer card). Done:
+  - the card is gone, and so is the "Coming Soon" layout and the `available` flag, since every tool left is live;
+  - the README's roadmap section, whose only entry was the resume analyzer, is gone too.
+    Item 20 is closed.
