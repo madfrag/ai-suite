@@ -222,3 +222,6 @@ Owner's words: "of course A, wtf. we are in the FE business for a long time alre
   - a retired model (404 `model_not_found`) now counts like running out of credit: the shared helper, renamed `isProviderUnavailable`, shows the resting message in chat, summaries and captions instead of breaking the chat stream. Both new tests failed first, and fail again without the rule.
   - Checked end to end on a local production build: a real chat answer streamed, and a real summary came back.
 - Owner action: `.env.local` and `.env.prod` set `OPENAI_CHAT_MODEL` and `OPENAI_SUMMARY_MODEL` to `gpt-5-nano`; Vercel probably does too, and that overrides the code default. Change them to `gpt-6-luna`, or delete them (scope item 21).
+- 2026-12-19, owner: "pipeline failed for some reason: … 54 failed … storybook visual regression …, also chat returns 200 {"type": "service.unavailable", …}". Both expected:
+  - the visual job failed because every story changed. The 54 renders from CI run 50529364233 (commit `eb94600`) are stable across retries and use the monospace font, and are now the baselines;
+  - the chat event is the new retired-model fallback working. The live site still asks for `gpt-5-nano`, so Vercel's `OPENAI_CHAT_MODEL` / `OPENAI_SUMMARY_MODEL` still need changing (item 21).
