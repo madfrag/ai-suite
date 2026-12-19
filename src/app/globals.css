@@ -142,10 +142,14 @@
   * {
     @apply border-border outline-ring/50;
   }
-  /* On body: next/font defines --font-geist-mono there, not on html. */
+  /* On body: next/font defines --font-geist-mono there, not on html.
+     The fallback sits inside var(): where the variable is missing (Storybook,
+     or the font failing to load) a bare var() would void the whole line and
+     the page would drop back to Tailwind's sans font. */
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-geist-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-family:
+      var(--font-geist-mono, ui-monospace), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   }
   /* Focus ring colour. On inverted surfaces (top bar, current table row)
      the red/yellow ring is under 2:1, so they switch it to their text colour. */

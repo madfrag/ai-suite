@@ -264,7 +264,8 @@
       }
       .select {
         appearance: none;
-        background-image: linear-gradient(45deg, transparent 50%, var(--fg) 50%),
+        background-image:
+          linear-gradient(45deg, transparent 50%, var(--fg) 50%),
           linear-gradient(135deg, var(--fg) 50%, transparent 50%);
         background-position:
           calc(100% - 1.1rem) 55%,
@@ -566,10 +567,18 @@
         );
       }
       progress::-webkit-progress-value {
-        background: repeating-linear-gradient(90deg, var(--hot) 0 0.55rem, transparent 0.55rem 0.6rem);
+        background: repeating-linear-gradient(
+          90deg,
+          var(--hot) 0 0.55rem,
+          transparent 0.55rem 0.6rem
+        );
       }
       progress::-moz-progress-bar {
-        background: repeating-linear-gradient(90deg, var(--hot) 0 0.55rem, transparent 0.55rem 0.6rem);
+        background: repeating-linear-gradient(
+          90deg,
+          var(--hot) 0 0.55rem,
+          transparent 0.55rem 0.6rem
+        );
       }
       .badge {
         display: inline-block;
@@ -748,15 +757,22 @@
         <p class="sample-label">Home: hero</p>
         <div class="hero">
           <h1 class="title" id="home-h">
-            <span class="prompt-sign">&gt;</span> AI Suite<span class="cursor" aria-hidden="true"></span>
+            <span class="prompt-sign">&gt;</span> AI Suite<span
+              class="cursor"
+              aria-hidden="true"
+            ></span>
           </h1>
           <p class="muted">
-            A frontend portfolio demo: a chatbot, a summarizer and an image captioner, with your data kept
-            in your browser.
+            A frontend portfolio demo: a chatbot, a summarizer and an image captioner, with your
+            data kept in your browser.
           </p>
           <div class="row">
-            <a class="btn default" href="#chat" style="text-decoration: none"><span class="key">S</span>tart chatting</a>
-            <a class="btn" href="#about" style="text-decoration: none"><span class="key">A</span>bout</a>
+            <a class="btn default" href="#chat" style="text-decoration: none"
+              ><span class="key">S</span>tart chatting</a
+            >
+            <a class="btn" href="#about" style="text-decoration: none"
+              ><span class="key">A</span>bout</a
+            >
           </div>
         </div>
       </section>
@@ -773,7 +789,9 @@
                 <li>Streaming answers, several sessions</li>
                 <li>Private mode saves nothing</li>
               </ul>
-              <div class="row"><a class="btn small" href="#chat" style="text-decoration: none">Open</a></div>
+              <div class="row">
+                <a class="btn small" href="#chat" style="text-decoration: none">Open</a>
+              </div>
             </div>
           </article>
           <article class="win">
@@ -784,7 +802,9 @@
                 <li>5 bullet points or a short abstract</li>
                 <li>Saved summaries stay in your browser</li>
               </ul>
-              <div class="row"><a class="btn small" href="#summarizer" style="text-decoration: none">Open</a></div>
+              <div class="row">
+                <a class="btn small" href="#summarizer" style="text-decoration: none">Open</a>
+              </div>
             </div>
           </article>
           <article class="win">
@@ -795,7 +815,9 @@
                 <li>Three panels side by side</li>
                 <li>The browser model never uploads</li>
               </ul>
-              <div class="row"><a class="btn small" href="#caption" style="text-decoration: none">Open</a></div>
+              <div class="row">
+                <a class="btn small" href="#caption" style="text-decoration: none">Open</a>
+              </div>
             </div>
           </article>
           <article class="win flat" aria-disabled="true" style="opacity: 0.6">
@@ -829,7 +851,9 @@
                 </label>
                 <div class="row">
                   <button class="btn small" type="button"><span class="key">N</span>ew chat</button>
-                  <button class="btn small" type="button"><span class="key">C</span>lear chat</button>
+                  <button class="btn small" type="button">
+                    <span class="key">C</span>lear chat
+                  </button>
                 </div>
               </div>
 
@@ -840,9 +864,11 @@
                 </div>
                 <div class="msg ai">
                   <span class="who">ai&gt;</span>
-                  <div class="body">Nothing on the server. Your chats live in your browser (IndexedDB); Supabase only keeps a daily counter per IP address, deleted the next day.
-
-Example code: <code>localDb.chatMessages</code></div>
+                  <div class="body">
+                    Nothing on the server. Your chats live in your browser (IndexedDB); Supabase
+                    only keeps a daily counter per IP address, deleted the next day. Example code:
+                    <code>localDb.chatMessages</code>
+                  </div>
                   <div class="tools">
                     <button class="btn small" type="button" aria-label="Copy message">copy</button>
                   </div>
@@ -853,10 +879,19 @@ Example code: <code>localDb.chatMessages</code></div>
                 </div>
                 <div class="msg ai">
                   <span class="who">ai&gt;</span>
-                  <div class="body">It is folded every few messages and kept with the chat<span class="cursor" aria-hidden="true"></span></div>
+                  <div class="body">
+                    It is folded every few messages and kept with the chat<span
+                      class="cursor"
+                      aria-hidden="true"
+                    ></span>
+                  </div>
                 </div>
-                <p class="status-line"><span class="spinner" aria-hidden="true"></span> Assistant is thinking…</p>
-                <p class="status-line"><span class="spinner" aria-hidden="true"></span> Summarizing conversation…</p>
+                <p class="status-line">
+                  <span class="spinner" aria-hidden="true"></span> Assistant is thinking…
+                </p>
+                <p class="status-line">
+                  <span class="spinner" aria-hidden="true"></span> Summarizing conversation…
+                </p>
               </div>
 
               <div class="win error flat" role="alert" style="padding-top: 1rem">
@@ -868,23 +903,46 @@ Example code: <code>localDb.chatMessages</code></div>
                 <span class="sigil" aria-hidden="true">&gt;</span>
                 <label for="chat-in" class="sr-only">Message</label>
                 <textarea id="chat-in" rows="1" placeholder="Ask about this project…"></textarea>
-                <button class="btn default small" type="button"><span class="key">S</span>end</button>
+                <button class="btn default small" type="button">
+                  <span class="key">S</span>end
+                </button>
               </div>
-              <p class="note">12 of 30 messages left today · <span class="hot">Wait...</span> (button while sending)</p>
+              <p class="note">
+                12 of 30 messages left today · <span class="hot">Wait...</span> (button while
+                sending)
+              </p>
             </div>
           </div>
 
           <div class="win">
             <h2 class="win-title">Previous Chat Sessions</h2>
             <table class="panel">
-              <caption class="sr-only">Previous chat sessions</caption>
+              <caption class="sr-only">
+                Previous chat sessions
+              </caption>
               <thead>
-                <tr><th>Title</th><th class="num">Msgs</th><th class="num">Date</th></tr>
+                <tr>
+                  <th>Title</th>
+                  <th class="num">Msgs</th>
+                  <th class="num">Date</th>
+                </tr>
               </thead>
               <tbody>
-                <tr class="selected"><td><a href="#chat" aria-current="true">What does this project st…</a></td><td class="num">4</td><td class="num">18.12</td></tr>
-                <tr><td><a href="#chat">How is the rate limit…</a></td><td class="num">12</td><td class="num">17.12</td></tr>
-                <tr><td><a href="#chat">Explain the captioner</a></td><td class="num">6</td><td class="num">15.12</td></tr>
+                <tr class="selected">
+                  <td><a href="#chat" aria-current="true">What does this project st…</a></td>
+                  <td class="num">4</td>
+                  <td class="num">18.12</td>
+                </tr>
+                <tr>
+                  <td><a href="#chat">How is the rate limit…</a></td>
+                  <td class="num">12</td>
+                  <td class="num">17.12</td>
+                </tr>
+                <tr>
+                  <td><a href="#chat">Explain the captioner</a></td>
+                  <td class="num">6</td>
+                  <td class="num">15.12</td>
+                </tr>
               </tbody>
             </table>
             <p class="note" style="margin-top: 0.75rem">Empty state: No previous chats found.</p>
@@ -900,16 +958,28 @@ Example code: <code>localDb.chatMessages</code></div>
             <h2 class="win-title" id="sum-h">Text Summarizer</h2>
             <div class="stack">
               <div class="tabs" role="tablist" aria-label="Provider">
-                <button class="tab" role="tab" aria-selected="true" type="button">OpenAI — 5 bullets</button>
-                <button class="tab" role="tab" aria-selected="false" type="button">HuggingFace — Short Summary</button>
+                <button class="tab" role="tab" aria-selected="true" type="button">
+                  OpenAI — 5 bullets
+                </button>
+                <button class="tab" role="tab" aria-selected="false" type="button">
+                  HuggingFace — Short Summary
+                </button>
               </div>
               <div class="field">
                 <label for="sum-in">Content</label>
-                <textarea id="sum-in" class="textarea" placeholder="Paste or write your content here..."></textarea>
+                <textarea
+                  id="sum-in"
+                  class="textarea"
+                  placeholder="Paste or write your content here..."
+                ></textarea>
               </div>
               <div class="row">
-                <button class="btn default" type="button"><span class="key">S</span>ummarize</button>
-                <button class="btn default" type="button" disabled>Summarizing... <span class="spinner" aria-hidden="true"></span></button>
+                <button class="btn default" type="button">
+                  <span class="key">S</span>ummarize
+                </button>
+                <button class="btn default" type="button" disabled>
+                  Summarizing... <span class="spinner" aria-hidden="true"></span>
+                </button>
                 <span class="note">8 of 20 left today</span>
               </div>
 
@@ -934,13 +1004,27 @@ Example code: <code>localDb.chatMessages</code></div>
           <div class="win">
             <h2 class="win-title">Previous Summaries</h2>
             <table class="panel">
-              <caption class="sr-only">Previous summaries</caption>
+              <caption class="sr-only">
+                Previous summaries
+              </caption>
               <thead>
-                <tr><th>Text</th><th>By</th><th class="num">Date</th></tr>
+                <tr>
+                  <th>Text</th>
+                  <th>By</th>
+                  <th class="num">Date</th>
+                </tr>
               </thead>
               <tbody>
-                <tr><td><a href="#summarizer">Local-first storage in…</a></td><td>OpenAI</td><td class="num">18.12</td></tr>
-                <tr class="selected"><td><a href="#summarizer" aria-current="true">GDPR storage limitat…</a></td><td>HF</td><td class="num">18.12</td></tr>
+                <tr>
+                  <td><a href="#summarizer">Local-first storage in…</a></td>
+                  <td>OpenAI</td>
+                  <td class="num">18.12</td>
+                </tr>
+                <tr class="selected">
+                  <td><a href="#summarizer" aria-current="true">GDPR storage limitat…</a></td>
+                  <td>HF</td>
+                  <td class="num">18.12</td>
+                </tr>
               </tbody>
             </table>
             <p class="note" style="margin-top: 0.75rem">Empty state: No saved summaries found.</p>
@@ -968,7 +1052,10 @@ Example code: <code>localDb.chatMessages</code></div>
                   <option>Alt text</option>
                   <option>Social post</option>
                 </select>
-                <p class="note">Applies to the OpenAI and Groq panels. Images are shrunk to 1024px, processed in memory and never stored.</p>
+                <p class="note">
+                  Applies to the OpenAI and Groq panels. Images are shrunk to 1024px, processed in
+                  memory and never stored.
+                </p>
               </div>
             </div>
           </div>
@@ -980,7 +1067,9 @@ Example code: <code>localDb.chatMessages</code></div>
               <h3 class="win-title left">OpenAI</h3>
               <div class="stack">
                 <p class="note">Server · OpenAI vision model</p>
-                <button class="btn default" type="button">Caption with <span class="key">O</span>penAI</button>
+                <button class="btn default" type="button">
+                  Caption with <span class="key">O</span>penAI
+                </button>
                 <p class="note">15 per day</p>
                 <p>A brown dog asleep on a green sofa next to a window.</p>
                 <p class="note">Done in 2.4 s · 14 left today</p>
@@ -990,7 +1079,9 @@ Example code: <code>localDb.chatMessages</code></div>
               <h3 class="win-title left">Groq</h3>
               <div class="stack">
                 <p class="note">Server · open-weights Qwen vision model on Groq's free plan</p>
-                <button class="btn default" type="button" disabled>Captioning… <span class="spinner" aria-hidden="true"></span></button>
+                <button class="btn default" type="button" disabled>
+                  Captioning… <span class="spinner" aria-hidden="true"></span>
+                </button>
                 <p class="note">5 per day</p>
                 <div class="win error flat" role="alert" style="padding-top: 1rem">
                   <p class="win-title">Error</p>
@@ -1002,9 +1093,19 @@ Example code: <code>localDb.chatMessages</code></div>
               <h3 class="win-title left">On your device</h3>
               <div class="stack">
                 <p class="note">Browser · WebAssembly · nothing is uploaded</p>
-                <p class="note">This runs a small AI model entirely in your browser. Downloading it fetches about 246 MB once and your browser keeps it for next time.</p>
-                <p class="note">Downloads from huggingface.co (model <a href="https://huggingface.co/Xenova/vit-gpt2-image-captioning">Xenova/vit-gpt2-image-captioning</a>) and cdn.jsdelivr.net (the runtime).</p>
-                <button class="btn" type="button"><span class="key">D</span>ownload model (246 MB)</button>
+                <p class="note">
+                  This runs a small AI model entirely in your browser. Downloading it fetches about
+                  246 MB once and your browser keeps it for next time.
+                </p>
+                <p class="note">
+                  Downloads from huggingface.co (model
+                  <a href="https://huggingface.co/Xenova/vit-gpt2-image-captioning"
+                    >Xenova/vit-gpt2-image-captioning</a
+                  >) and cdn.jsdelivr.net (the runtime).
+                </p>
+                <button class="btn" type="button">
+                  <span class="key">D</span>ownload model (246 MB)
+                </button>
                 <div>
                   <progress value="42" max="100" aria-label="Model download progress"></progress>
                   <p class="note">Downloading model… 42%</p>
@@ -1024,7 +1125,10 @@ Example code: <code>localDb.chatMessages</code></div>
               <h3 class="win-title left">State: paused / resting</h3>
               <div class="stack">
                 <button class="btn default" type="button" disabled>Caption with Groq</button>
-                <p class="note">This part of the demo is resting right now. The in-browser captioner and your saved chats still work.</p>
+                <p class="note">
+                  This part of the demo is resting right now. The in-browser captioner and your
+                  saved chats still work.
+                </p>
               </div>
             </article>
             <article class="win flat">
@@ -1046,7 +1150,10 @@ Example code: <code>localDb.chatMessages</code></div>
             <h2 class="win-title" id="dlg-h">Before you continue</h2>
             <div class="stack">
               <p><strong>This is a demo, but it does process your data.</strong></p>
-              <p class="muted">What you type is sent to an AI provider (OpenAI, Hugging Face or Groq) and may be processed outside the EU. Chats and saved summaries are kept only in this browser.</p>
+              <p class="muted">
+                What you type is sent to an AI provider (OpenAI, Hugging Face or Groq) and may be
+                processed outside the EU. Chats and saved summaries are kept only in this browser.
+              </p>
               <p>Please don't enter sensitive or personal data.</p>
               <p class="note">Details in the <a href="#about">Datenschutzerklärung</a>.</p>
               <div class="row" style="justify-content: center">
@@ -1071,9 +1178,16 @@ Example code: <code>localDb.chatMessages</code></div>
           <div class="prose">
             <h2>3. Data processed on this website</h2>
             <h3>a) Rate limiting</h3>
-            <p>To keep costs manageable, a counter per IP address and day is stored for each call of the chat, summary and image caption endpoints. It is deleted at the latest with the first request on the next day.</p>
+            <p>
+              To keep costs manageable, a counter per IP address and day is stored for each call of
+              the chat, summary and image caption endpoints. It is deleted at the latest with the
+              first request on the next day.
+            </p>
             <ul>
-              <li><strong>OpenAI</strong> (OpenAI Ireland Ltd. / OpenAI, L.L.C., USA): for chat replies, summaries and captions</li>
+              <li>
+                <strong>OpenAI</strong> (OpenAI Ireland Ltd. / OpenAI, L.L.C., USA): for chat
+                replies, summaries and captions
+              </li>
               <li><strong>Groq</strong> (Groq, Inc., USA): if you select it, for image captions</li>
             </ul>
             <pre>Legal basis: Art. 6 (1) (b) GDPR</pre>
@@ -1094,10 +1208,22 @@ Example code: <code>localDb.chatMessages</code></div>
               <button class="btn small" type="button">Small</button>
             </div>
             <div class="row">
-              <label class="check"><input type="checkbox" checked /><span class="box" aria-hidden="true"></span>Checked</label>
-              <label class="check"><input type="checkbox" /><span class="box" aria-hidden="true"></span>Unchecked</label>
-              <label class="check radio"><input type="radio" name="r" checked /><span class="box" aria-hidden="true"></span>Radio on</label>
-              <label class="check radio"><input type="radio" name="r" /><span class="box" aria-hidden="true"></span>Radio off</label>
+              <label class="check"
+                ><input type="checkbox" checked /><span class="box" aria-hidden="true"></span
+                >Checked</label
+              >
+              <label class="check"
+                ><input type="checkbox" /><span class="box" aria-hidden="true"></span
+                >Unchecked</label
+              >
+              <label class="check radio"
+                ><input type="radio" name="r" checked /><span class="box" aria-hidden="true"></span
+                >Radio on</label
+              >
+              <label class="check radio"
+                ><input type="radio" name="r" /><span class="box" aria-hidden="true"></span>Radio
+                off</label
+              >
             </div>
             <div class="grid-3">
               <div class="field">
@@ -1106,7 +1232,10 @@ Example code: <code>localDb.chatMessages</code></div>
               </div>
               <div class="field">
                 <label for="s1">Select</label>
-                <select id="s1" class="select"><option>OpenAI</option><option>Groq</option></select>
+                <select id="s1" class="select">
+                  <option>OpenAI</option>
+                  <option>Groq</option>
+                </select>
               </div>
             </div>
           </div>

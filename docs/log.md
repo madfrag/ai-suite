@@ -189,3 +189,9 @@ Owner's words: "of course A, wtf. we are in the FE business for a long time alre
   - the home page's "How it works" text no longer says Supabase or "no app-side cap";
   - a comment in `consts.ts` wrongly said a withdrawn Groq model shows the resting message.
 - Deferred minors: scope item 17. The open Groq reasoning-output question is item 18.
+- 2026-12-19, owner: "ok i pushed both repos. Back to ai-suites. I have added the grok api key to vercel". (Groq, not Grok.)
+- Live check: one Groq caption of a test photo on ai-suite-seven.vercel.app returned a clean caption (HTTP 200, 4 of 5 left), with no `<think>` reasoning, so item 18 is closed.
+- CI on `857a99b`:
+  - the visual check failed as expected;
+  - the format check failed on `docs/design/terminal-ui-sample.html`, now formatted;
+  - the screenshots showed every story in a sans font. Cause: `body` used a bare `var(--font-geist-mono)`, which voids the whole rule wherever the variable is missing (Storybook; on the live site, if the font fails to load). Fixed with a fallback inside `var()`, and checked in the Storybook build: sans before, monospace after. Baselines wait for the next CI run.
