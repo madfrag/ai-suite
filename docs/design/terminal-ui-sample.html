@@ -178,7 +178,7 @@
         background: var(--primary);
       }
 
-      /* ---------- Buttons: [ Label ], the default action as { Label } ---------- */
+      /* ---------- Buttons: [ Label ]; the main action is marked by its red fill only ---------- */
       .btn {
         font: inherit;
         color: var(--fg);
@@ -194,12 +194,6 @@
       }
       .btn::after {
         content: ' ]';
-      }
-      .btn.default::before {
-        content: '{ ';
-      }
-      .btn.default::after {
-        content: ' }';
       }
       .btn.default {
         background: var(--primary);

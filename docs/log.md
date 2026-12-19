@@ -156,3 +156,10 @@ Owner's words: "nono, wait. We do not think on "what should a recruiter take awa
 - Decided: no "first few seconds" framing. Buttons in the style of Far Manager. Keep the current palette.
 - Next: one plain HTML + CSS sample page (no React) showing every element the app has, in the new style, without touching the real screens.
 - Sample built: `docs/design/terminal-ui-sample.html` (plain HTML + CSS, both themes, every element and state the app has). The palette is kept; Claude's two calls for text contrast: in dark mode, highlighted text uses the app's yellow accent (#e6b800, 5.3:1), because the app's red as text on teal is 2.1:1; in light mode, highlighted text uses a darker red (#a8391f, 5.6:1), because the app's red is 4.46:1, just under the 4.5:1 small text needs. Window lines use the text colour, because the light border colour is 1.3:1 and too faint for frames. Red stays the fill for default buttons and error boxes.
+
+## 2026-12-19: Sample reviewed
+
+Owner's words: "looks good, you can fix contrast issues. i would not use { Label } for a main action, only color is ok; the rest looks ok i think"
+
+- Decided: the sample's direction is approved. The main action is marked by colour only, so it reads `[ Label ]` like every other button. The contrast fixes are approved.
+- Contrast in the sample: all three fixes are in (the yellow highlight in dark, the darker red in light, frames in the text colour). The live app uses red as text only on hover (links, Home button) and for decorative icons; that goes away with the redesign, so the live screens are not changed now.
