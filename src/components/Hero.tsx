@@ -20,6 +20,10 @@ export default function HeroSection() {
 
   const [animations, setAnimations] = useState<gsap.core.Tween[]>([]);
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
+  // The photo the tiles currently show, and whether the pointer has joined
+  // them into one picture (see the "joined" layer below).
+  const [photoUrl, setPhotoUrl] = useState(INITIAL_IMAGE_URL);
+  const [joined, setJoined] = useState(false);
   const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
 
   const gridSize = 3;
@@ -112,6 +116,7 @@ export default function HeroSection() {
     if (!gridRef.current) return;
 
     const newUrl = `https://picsum.photos/${SWAP_IMAGE_WIDTH}/${SWAP_IMAGE_HEIGHT}?random=${Date.now()}`;
+    setPhotoUrl(newUrl);
     const tiles = Array.from(gridRef.current.querySelectorAll('.grid-tile'));
     const randomizedTiles = gsap.utils.shuffle(tiles);
 
@@ -224,6 +229,7 @@ export default function HeroSection() {
         aria-hidden="true"
         className="w-full md:w-1/2 grid grid-cols-3 grid-rows-3 max-w-sm overflow-hidden relative z-10 cursor-pointer hover:gap-0"
         onMouseEnter={() => {
+          setJoined(true);
           animations.forEach((anim) => {
             anim.pause();
           });
@@ -243,6 +249,7 @@ export default function HeroSection() {
           }
         }}
         onMouseLeave={() => {
+          setJoined(false);
           animations.forEach((anim) => {
             anim.resume();
           });
@@ -260,6 +267,18 @@ export default function HeroSection() {
         }}
       >
         {tiles}
+        {/* The joined picture is one layer, not the nine tiles pushed together:
+            tiles of fractional size get anti-aliased edges, which showed as thin
+            lines between them. Same crop as the tiles (cover, centred). */}
+        <div
+          data-testid="hero-joined-photo"
+          className="pointer-events-none absolute bg-cover bg-center bg-no-repeat transition-opacity duration-200"
+          style={{
+            inset: `${TILE_PADDING_PX}px`,
+            backgroundImage: `url(${photoUrl})`,
+            opacity: joined ? 1 : 0,
+          }}
+        />
       </div>
 
       <div className="w-full md:w-1/2 space-y-6 text-center md:text-left relative z-20">

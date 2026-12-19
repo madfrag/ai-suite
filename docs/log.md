@@ -205,3 +205,12 @@ Owner's words: "of course A, wtf. we are in the FE business for a long time alre
   - the card is gone, and so is the "Coming Soon" layout and the `available` flag, since every tool left is live;
   - the README's roadmap section, whose only entry was the resume analyzer, is gone too.
     Item 20 is closed.
+- 2026-12-19, owner bug report: "this demo image has lines when mouse hover. but there should not be any lines" (About page hero, the 3x3 tiled photo; screenshot shows thin light lines between the tiles once they join).
+- Fixed: the seams on hover.
+  - Cause: the joined picture was nine separate tiles of fractional size, and each one blends its edges with the page behind, which shows as hairlines.
+  - Fix: on hover, one photo layer with the same crop fades in over the tiles, so there are no seams at any width or pixel density.
+  - Test: `e2e/about-hero.spec.ts` swaps the photo for a solid colour and counts the pixels that differ.
+    - Before the fix: 424 seam pixels at 1280px and at 1366px.
+    - After the fix: 0.
+    - At 390px it passed either way, because the tile sizes there are whole pixels.
+    - Mutation check: hiding the layer makes the test fail again.
