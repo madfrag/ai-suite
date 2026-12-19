@@ -83,6 +83,32 @@ describe('ChatUI with the browser database', () => {
     );
   });
 
+  // Owner request 2026-12-19: the cursor waits in the message box on load,
+  // but only with a mouse or trackpad: on touch screens focusing it would
+  // open the on-screen keyboard before the visitor asked for it.
+  const pointer = (fine: boolean) =>
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(pointer: fine)' ? fine : false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+
+  it('puts the cursor in the message box once it is ready, with a mouse', async () => {
+    pointer(true);
+    render(<ChatUI dailyLimit={30} />);
+    const input = screen.getByLabelText('Message', { selector: 'input' });
+    await waitFor(() => expect(input).toHaveFocus());
+  });
+
+  it('leaves focus alone on a touch screen', async () => {
+    pointer(false);
+    render(<ChatUI dailyLimit={30} />);
+    const input = screen.getByLabelText('Message', { selector: 'input' });
+    await waitFor(() => expect(input).not.toBeDisabled());
+    expect(input).not.toHaveFocus();
+  });
+
   it('saves the user message before sending', async () => {
     let storedWhenSent: unknown[] = [];
     fetchMock.mockImplementation(async () => {

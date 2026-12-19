@@ -154,6 +154,30 @@ test.describe('chatbot flow', () => {
     await expect(page.getByText('Hello there!')).toBeVisible();
   });
 
+  // Owner request 2026-12-19: with a mouse, the cursor waits in the message
+  // box on load and comes back after each answer (sending disables the box,
+  // which takes the focus away).
+  test('the cursor is in the message box on load and after an answer', async ({ page }) => {
+    await page.route('**/api/chat/send', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/x-ndjson',
+        body: [
+          JSON.stringify({ type: 'response.output_text.delta', delta: 'Done.' }),
+          JSON.stringify({ type: 'response.completed' }),
+        ].join('\n'),
+      })
+    );
+    await page.goto('/chatbot');
+    const input = page.getByLabel('Message', { exact: true });
+    await expect(input).toBeFocused();
+
+    await page.keyboard.type('Hi');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Done.')).toBeVisible();
+    await expect(input).toBeFocused();
+  });
+
   test('a reload shows the earlier messages from this browser', async ({ page }) => {
     let requests = 0;
     await page.route('**/api/chat/send', (route) => {

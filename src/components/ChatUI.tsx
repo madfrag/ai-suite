@@ -40,6 +40,7 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const sessions = useChatSessions();
   const [isOpen, setIsOpen] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
@@ -62,6 +63,16 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
   const [loadedHistoryFor, setLoadedHistoryFor] = useState<string | null>(null);
   const historyKey = `${chatSessionId}:${saving}`;
   const ready = storageAvailable !== null && loadedHistoryFor === historyKey;
+
+  // The cursor waits in the message box whenever it is enabled: on load, and
+  // again after each answer (sending disables the box, which drops the focus).
+  // Only with a mouse or trackpad: on touch screens focusing it would open the
+  // on-screen keyboard before the visitor asked for it.
+  useEffect(() => {
+    if (ready && !loading && window.matchMedia?.('(pointer: fine)').matches) {
+      inputRef.current?.focus();
+    }
+  }, [ready, loading]);
   // The rolling summary for conversations that are not saved (private mode,
   // or no storage). Saved chats keep theirs in the browser database.
   const unsavedSummary = useRef<{ summary: string | null; summarizedCount: number }>({
@@ -443,6 +454,7 @@ export default function ChatUI({ dailyLimit }: { dailyLimit: number }) {
             Message
           </label>
           <input
+            ref={inputRef}
             id="chat-message-input"
             className="t-input flex-1"
             value={input}

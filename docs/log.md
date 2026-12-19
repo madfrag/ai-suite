@@ -225,3 +225,12 @@ Owner's words: "of course A, wtf. we are in the FE business for a long time alre
 - 2026-12-19, owner: "pipeline failed for some reason: … 54 failed … storybook visual regression …, also chat returns 200 {"type": "service.unavailable", …}". Both expected:
   - the visual job failed because every story changed. The 54 renders from CI run 50529364233 (commit `eb94600`) are stable across retries and use the monospace font, and are now the baselines;
   - the chat event is the new retired-model fallback working. The live site still asks for `gpt-5-nano`, so Vercel's `OPENAI_CHAT_MODEL` / `OPENAI_SUMMARY_MODEL` still need changing (item 21).
+- 2026-12-19, owner: "ok it works. dod we update a system prompt with the changes we made? Also, can we put a cursor on the chat input when page loads?"
+- Answer, and done:
+  - The system prompt was out of date. It still listed "In progress: resume analyzer", called the site a showcase of engineering skills, and knew nothing of the terminal UI or the resting message for a retired model.
+    - It now says the site is a set of experiments with AI providers, uses the About page's bio (stack and industries) and adds the GitHub profile.
+    - It also describes the Far Manager-style look, all the model env vars with their defaults, and the resting message for a credit or retired-model failure.
+    - `consts.test.ts` pins these facts.
+  - The cursor now waits in the chat's message box on load and comes back after each answer, but only with a mouse or trackpad (`(pointer: fine)`). On touch screens it would open the on-screen keyboard unasked.
+    - The unit test checks that touch screens are left alone; removing the pointer check makes it fail.
+    - An e2e test checks the focus after an answer in a real browser (jsdom keeps focus on a disabled field, so a unit test can't see it); it failed before the fix.
