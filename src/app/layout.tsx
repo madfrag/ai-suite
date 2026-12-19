@@ -19,7 +19,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: 'AI Suite',
-  description: 'A suite of AI tools for developers and enthusiasts.',
+  description:
+    'Experiments with AI providers: chat, summaries and image captions with OpenAI, Hugging Face, Groq and an in-browser model.',
 };
 
 export default async function RootLayout({

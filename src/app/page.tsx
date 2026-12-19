@@ -23,8 +23,9 @@ export default function Home() {
           <span className="t-cursor ml-2" aria-hidden="true" />
         </h1>
         <p className="text-muted-foreground leading-relaxed max-w-prose">
-          Explore powerful, no-nonsense AI tools for summarizing text, analyzing resumes, and more.
-          Built for clarity and function.
+          Experiments with different AI providers: OpenAI, Hugging Face, Groq and a small model that
+          runs in your browser. Not a product: each tool is a small test of what a model does well,
+          how fast it is and where it falls short.
         </p>
         <ButtonLink href="/summarizer" variant="primary">
           Start Exploring
