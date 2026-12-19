@@ -214,3 +214,4 @@ Owner's words: "of course A, wtf. we are in the FE business for a long time alre
     - After the fix: 0.
     - At 390px it passed either way, because the tile sizes there are whole pixels.
     - Mutation check: hiding the layer makes the test fail again.
+- 2026-12-19, owner: "change about content:" to "Senior Frontend Engineer / 10+ years building production web apps for enterprise clients in finance, insurance and real-time trading — React, TypeScript, SvelteKit, with a focus on performance and accessibility. This site is my playground for trying AI models side by side: what each does well, how fast it is and where it falls short. / LinkedIn · GitHub", with the links https://www.linkedin.com/in/rushanengalychev/ and https://github.com/madfrag. Done as given: the About page heading and text are replaced, and the "Explore My Work" button (it only led back home) is now the two links.

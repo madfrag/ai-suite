@@ -1,5 +1,4 @@
 'use client';
-import { ButtonLink } from '@/components/term/Button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -286,19 +285,30 @@ export default function HeroSection() {
           <span className="text-hot" aria-hidden="true">
             &gt;
           </span>{' '}
-          Frontend Architect &<br />
-          Full-Stack Developer
+          Senior Frontend Engineer
         </h1>
         <p className="hero-text text-lg text-muted-foreground max-w-lg mx-auto md:mx-0 relative">
-          10+ years of experience building production-ready apps, leading teams, and delivering
-          seamless UX across fintech, AI, and blockchain projects.
+          10+ years building production web apps for enterprise clients in finance, insurance and
+          real-time trading — React, TypeScript, SvelteKit, with a focus on performance and
+          accessibility. This site is my playground for trying AI models side by side: what each
+          does well, how fast it is and where it falls short.
         </p>
 
-        <div className="hero-cta flex justify-center md:justify-start relative">
-          <ButtonLink href="/" variant="primary">
-            Explore My Work
-          </ButtonLink>
-        </div>
+        <p className="hero-cta relative">
+          <a
+            href="https://www.linkedin.com/in/rushanengalychev/"
+            className="underline underline-offset-4 hover:text-hot"
+          >
+            LinkedIn
+          </a>
+          <span aria-hidden="true"> · </span>
+          <a
+            href="https://github.com/madfrag"
+            className="underline underline-offset-4 hover:text-hot"
+          >
+            GitHub
+          </a>
+        </p>
       </div>
     </section>
   );
